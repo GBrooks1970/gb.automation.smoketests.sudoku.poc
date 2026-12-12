@@ -1,7 +1,7 @@
 ---
 version: 1
 created: 2026-12-10T20:02Z
-updated: 2026-12-12T14:32Z
+updated: 2026-12-12T14:37Z
 project: gb.automation.smoketests.sudoku.poc
 type: implementation-plan
 item: SUD-MAINT-01
@@ -218,3 +218,22 @@ The owner approved the indexed design on main baseline `3ab8906`. PR 144
 still points to `5ae0ea9`. PR 145 proposes a wider TypeScript update.
 The approved repair uses the bounded PR 144 change. Commit this decision
 and the index before work on either lock.
+
+### 12 December 2026 · Repair ready for draft review
+
+The [implementation log](../.implementation-logs/2026-12-12_sud-maint-01-dependency-gates.md)
+records the baseline, native reports, package identities, test counts,
+negative controls and residual findings.
+
+  - Commit `849427f` carries the reviewed cross-spawn change with Dependabot
+    attribution. Commit `549894c` pins filelock 4.4.2. Clean installs and
+    scans reproduced all three TypeScript blockers and 30 Python blockers
+    on the original revision and cleared them on the combined repair.
+  - Nine moderate npm package entries remained across five distinct
+    advisory IDs. All matched the original report. Production remained at
+    zero. [BACKLOG-102](../.planning/backlog.md) lists the affected paths
+    for the owner's separate tooling decision.
+  - All three local suites and assertion controls passed, with 55 scenarios
+    and 309 steps per Stack. The parity page and visualiser built locally.
+    Final acceptance requires review, owner integration, main publication
+    and the audit evidence in this plan.

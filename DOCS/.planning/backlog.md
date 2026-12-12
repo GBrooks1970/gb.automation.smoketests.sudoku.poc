@@ -39,9 +39,25 @@ Per v1.16 Section 10.1:
   - **Baseline.** On `3ab8906`, DR-039 reported three blocking cross-spawn
     advisories and 30 blocking filelock findings. C# reported zero. The full
     npm audit also included nine moderate package entries. Production reported zero.
+  - **Repair evidence.** The [implementation log](../.implementation-logs/2026-12-12_sud-maint-01-dependency-gates.md) records zero blocking findings across all three Stacks at `549894c`, passing suites and matching results parity.
+  - **Owner decision after integration.** Review the nine moderate npm entries below as a separate tooling repair. PR 145 proposes wider changes to this toolchain.
   - **Acceptance.** Require all stack, parity and combined checks on this
     review, followed by a separate merge decision, main audit and verified
     publication. Record the next scheduled audit separately.
+
+**Residual development dependencies at the repair revision.** Each row is a moderate affected package entry. npm counts five distinct advisory IDs across these nine entries. Both full scans include them and both production scans report zero.
+
+| Installed path | Version | Advisory or affected dependency reported by npm |
+|---|---|---|
+| `node_modules/@eslint/config-array` | 0.23.5 | `minimatch` |
+| `node_modules/@typescript-eslint/eslint-plugin` | 8.64.0 | `@typescript-eslint/type-utils`, `@typescript-eslint/utils` |
+| `node_modules/@typescript-eslint/parser` | 8.64.0 | `@typescript-eslint/typescript-estree` |
+| `node_modules/@typescript-eslint/type-utils` | 8.64.0 | `@typescript-eslint/typescript-estree`, `@typescript-eslint/utils` |
+| `node_modules/@typescript-eslint/typescript-estree` | 8.64.0 | `minimatch` |
+| `node_modules/@typescript-eslint/utils` | 8.64.0 | `@typescript-eslint/typescript-estree` |
+| `node_modules/eslint` | 10.7.0 | `minimatch` |
+| `node_modules/glob` | 13.0.6 | [GHSA-3g3m-2fjr-6pw4](https://github.com/advisories/GHSA-3g3m-2fjr-6pw4), [GHSA-qxr8-q827-836c](https://github.com/advisories/GHSA-qxr8-q827-836c), [GHSA-c6wh-w8c3-cv3g](https://github.com/advisories/GHSA-c6wh-w8c3-cv3g), `minimatch` |
+| `node_modules/minimatch` | 10.2.6 | [GHSA-g3hv-75wg-m249](https://github.com/advisories/GHSA-g3hv-75wg-m249), [GHSA-c859-jr93-m5j4](https://github.com/advisories/GHSA-c859-jr93-m5j4) |
 
 **Update (2026-11-11, BACKLOG-101 / TRIAGE-31):** Mapped Express route-parameter `URIError` decode failures carrying a 4xx `.status` (`isRouteDecodeError`) to HTTP `400` (`INVALID_URL_ENCODING`) on `GET /api/puzzles/%ZZ` and `GET /api/visualise/%ZZ` while preserving `500 INTERNAL_SERVER_ERROR` for unexpected internal `URIError` failures; updated `docs/openapi.yaml` per DR-035; verified must-fail baseline red before the fix and green after; and re-measured `demoapp001-openapi` (`11 -> 12` contract tests) plus active currency docs. Delivered in PR #141, merged as `927e755`. All 124 backlog items are now Resolved.
 
