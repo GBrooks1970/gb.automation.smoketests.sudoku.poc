@@ -1,7 +1,7 @@
 ---
-version: 48
+version: 49
 created: 2026-10-06T23:02Z
-updated: 2026-12-12T14:28Z
+updated: 2026-12-12T14:32Z
 project: gb.automation.smoketests.sudoku.poc
 type: implementation-plan-index
 language: en-GB
@@ -17,7 +17,7 @@ directory convention adapts the portfolio default to this dot-prefixed location.
 
 | Item | Plan | Approval | Outcome |
 |---|---|---|---|
-| SUD-MAINT-01 | [Restore the Sudoku dependency gates v1](2026-12-10-sud-maint-01-dependency-gates.md) | approved by the project owner on 2026-12-12 | pending |
+| SUD-MAINT-01 | [Restore the Sudoku dependency gates v1](2026-12-10-sud-maint-01-dependency-gates.md) | approved by the project owner on 2026-12-12 | in-progress (BACKLOG-102) |
 | BACKLOG-101 / TRIAGE-31 | [Map a malformed percent-escape in an API path to a client error, not 500](2026-11-11-triage-31-malformed-percent-escape.md) | Owner approved Decisions 1–4, 2026-11-11 | Delivered in PR #141 / `927e755`; `errorHandler` maps route-parameter `URIError` to 400 `INVALID_URL_ENCODING` (must-fail baseline proven), `openapi.yaml` updated per DR-035, execution inventory re-measured (12 OpenAPI), all 8 parity gates pass, all-green CI |
 | BACKLOG-100 / TRIAGE-30 | [Surface loader errors from the TypeScript and Python LoadPuzzles abilities](2026-11-11-triage-30-surface-loader-errors.md) | Owner approved Decisions 1–4, 2026-11-11 | Delivered in PR #139 / `06692e2`; `LoadPuzzles.ts` and `load_puzzles.py` surface captured errors across all 5 getters (must-fail baseline proven), execution inventory re-measured (115 TS / 32 Python), all 8 parity gates pass, all-green CI |
 | BACKLOG-099 / TRIAGE-29 | [Document that Naked Pairs and X-Wing eliminations are transient](2026-11-10-triage-29-document-transient-eliminations.md) | Owner approved Decisions 1–4, 2026-11-10 | Delivered in PR #137 / `20cdf4d`; transient candidate state documented in algorithm docs and platform spec, all 8 parity gates pass, all-green CI |

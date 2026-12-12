@@ -1,15 +1,15 @@
 ---
 version: 1
 created: 2026-12-10T20:02Z
-updated: 2026-12-12T14:28Z
+updated: 2026-12-12T14:32Z
 project: gb.automation.smoketests.sudoku.poc
 type: implementation-plan
 item: SUD-MAINT-01
-status: approved
+status: in-progress
 approved: "2026-12-12"
 approved-by: project owner
 merge-authority: owner
-delivered: pending
+delivered: in-progress
 language: en-GB
 ---
 
