@@ -8,7 +8,7 @@ colorama==0.4.6
 coverage==7.15.2
 cyclonedx-python-lib==11.11.0
 defusedxml==0.7.1
-filelock==4.2.1
+filelock==4.4.2
 gherkin-official==29.0.0
 idna==3.18
 iniconfig==2.3.0
