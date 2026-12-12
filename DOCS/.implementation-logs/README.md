@@ -72,6 +72,8 @@ YYYY-MM-DD_short-session-topic.md
 | [2026-11-11_triage-29-document-transient-eliminations.md](2026-11-11_triage-29-document-transient-eliminations.md) | 2026-11-11 | BACKLOG-099 / TRIAGE-29 Document that Naked Pairs and X-Wing eliminations are transient |
 | [2026-11-11_triage-30-surface-loader-errors.md](2026-11-11_triage-30-surface-loader-errors.md) | 2026-11-11 | BACKLOG-100 / TRIAGE-30 Surface loader errors from the TypeScript and Python LoadPuzzles abilities |
 | [2026-11-11_triage-31-malformed-percent-escape.md](2026-11-11_triage-31-malformed-percent-escape.md) | 2026-11-11 | BACKLOG-101 / TRIAGE-31 Map a malformed percent-escape in an API path to a client error, not 500 |
+| [2026-12-12_sud-maint-01-dependency-gates.md](2026-12-12_sud-maint-01-dependency-gates.md) | 2026-12-12 | BACKLOG-102 repair and local acceptance |
+| [2026-12-12_sud-maint-01-dependency-delivery.md](2026-12-12_sud-maint-01-dependency-delivery.md) | 2026-12-12 | BACKLOG-102 main audit, CI and published evidence |
 
 
 ---

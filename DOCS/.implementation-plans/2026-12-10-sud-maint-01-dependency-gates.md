@@ -1,15 +1,18 @@
 ---
 version: 1
 created: 2026-12-10T20:02Z
-updated: 2026-12-12T14:37Z
+updated: 2026-12-12T21:01Z
 project: gb.automation.smoketests.sudoku.poc
 type: implementation-plan
 item: SUD-MAINT-01
-status: in-progress
+status: implemented
 approved: "2026-12-12"
 approved-by: project owner
 merge-authority: owner
-delivered: in-progress
+delivered: "2026-12-12"
+delivered-by: project maintainer
+pull-request: https://github.com/GBrooks1970/gb.automation.smoketests.sudoku.poc/pull/146
+merge-commit: 9be27ec610a5e1057b22cb8a12686e8eb0fc1a08
 language: en-GB
 ---
 
@@ -237,3 +240,10 @@ negative controls and residual findings.
     and 309 steps per Stack. The parity page and visualiser built locally.
     Final acceptance requires review, owner integration, main publication
     and the audit evidence in this plan.
+
+### 12 December 2026 · Verified delivery on main
+
+  - The project owner authorised [PR #146](https://github.com/GBrooks1970/gb.automation.smoketests.sudoku.poc/pull/146) for integration. The merge at `9be27ec610a5e1057b22cb8a12686e8eb0fc1a08` has the same tree as reviewed head `fc8c547`.
+  - All seven [main CI jobs](https://github.com/GBrooks1970/gb.automation.smoketests.sudoku.poc/actions/runs/49025055310) and all three [manually dispatched audit jobs](https://github.com/GBrooks1970/gb.automation.smoketests.sudoku.poc/actions/runs/49025077581) passed. Each stack had zero blocking findings and used zero exceptions. The nine moderate npm development entries remain for separate owner review.
+  - The [Pages deployment](https://github.com/GBrooks1970/gb.automation.smoketests.sudoku.poc/actions/runs/49025055310/job/150797036421) published the merge. Chromium exercised puzzle playback and the scenario filter. All 12 live files matched the published artefact. See the [BACKLOG-102 delivery log](../.implementation-logs/2026-12-12_sud-maint-01-dependency-delivery.md) for counts, provenance and follow-up.
+  - The next weekly audit is due on 14 December at 06:00 UTC. Record its actual scheduled event separately. Portfolio workflow adoption remains subject to the integration conditions above.
