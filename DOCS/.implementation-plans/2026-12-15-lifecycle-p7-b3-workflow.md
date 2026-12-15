@@ -1,7 +1,7 @@
 ---
 version: 1
 created: 2026-12-09T18:15Z
-updated: 2026-12-15T08:14Z
+updated: 2026-12-15T08:20Z
 local-edition-created: 2026-12-15T08:09Z
 project: gb.automation.smoketests.sudoku.poc
 type: implementation-plan
@@ -126,5 +126,43 @@ The project owner accepted the following recommendations on 10 December 2026.
 
 ## Outcome
 
-The scheduled prerequisite is verified. Implementation and integration evidence
-will be appended separately.
+### Local verification on 15 December 2026
+
+Approval and schedule evidence in `4b27969` preceded the guidance in
+`38df789`. All 562 other tracked paths matched the audited revision.
+The local index and template stayed in their existing directories.
+
+  - **Navigation.** In a standalone export, all 59 relative links resolved
+    with exact case and valid anchors. Metadata, privacy and whitespace checks passed.
+    Removing the heading and breaking the index link each failed the workflow
+    check. Restoring the files recovered both checks.
+  - **Authority rehearsal.** Disposable records exercised proposal, approval,
+    a superseding version and rejection of a broken reverse link. A fixture
+    checked missing, withdrawn and superseded authority at start, resume,
+    loop and delegation. All 12 holds and four approved controls behaved as
+    expected. This tested the written procedure without launching agents.
+  - **Environment.** The [workflow checks](../../README.md#workflow-checks)
+    used clean exports on Windows with Node 24.22.3, npm 11.19.1,
+    Python 3.13.18 and .NET SDK 10.0.405. The three audits reproduced
+    the scheduled finding IDs and counts. All native evidence checks
+    passed and the dependency inputs and policy were unchanged.
+
+| Stack | Local results | Component coverage | Assertion mutations detected |
+|---|---|---|---|
+| TypeScript | Build, lint, formatting and API passed. 12 OpenAPI and 115 component tests passed. | 80.01% lines, 92.01% branches, 80.17% functions | 28/28 |
+| Python | 32 component tests and 87 full pytest tests passed, with one Gherkin positional `maxsplit` deprecation warning. | 88.75% combined | 28/28 |
+| C# | 30 component tests and 55 Reqnroll scenarios passed. | 87.05% lines, 85.76% branches | 28/28 |
+
+  - **Parity.** All eight repository checks passed, including 15 audit
+    policy controls and 21 evidence controls. The results gate matched
+    55 scenarios and 309 steps per Stack. All 21 parity tool tests passed.
+    The static build included five puzzles and the parity page exercised
+    four negative checks.
+  - **Published baseline.** Deployment `8542509341` pointed to `76dd5c4`.
+    All 12 live files returned HTTP 200 and matched the Pages artefact byte
+    for byte. The parity page linked to run `49342029681`. This evidence
+    predates the documentation branch.
+  - **Handover.** Review the draft and all required jobs. The owner retains
+    the merge decision. Repeat acceptance on the merged SHA, confirm both
+    published pages and record any remaining limitations before marking
+    delivery. Keep BACKLOG-103 to BACKLOG-106 and dependency reviews separate.
