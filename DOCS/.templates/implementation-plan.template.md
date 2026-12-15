@@ -1,66 +1,111 @@
 ---
-version: [REQUIRED: N]
-created: [REQUIRED: YYYY-MM-DDTHH:MMZ, when the plan was first presented]
-project: [REQUIRED: project folder name]
+version: 1
+created: YYYY-MM-DDTHH:MMZ
+updated: YYYY-MM-DDTHH:MMZ
+project: gb.automation.smoketests.sudoku.poc
 type: implementation-plan
-item: [REQUIRED: backlog ID, for example CDS-15]
-status: [REQUIRED: proposed | approved | implemented | superseded]
-approved: [REQUIRED once approved: YYYY-MM-DD, by whom, and the merge authority given; else "not yet"]
-delivered: [REQUIRED once implemented: PR number and squash commit; else "not yet"]
+item: item-reference
+status: proposed
+approved: in-progress
+delivered: pending
 language: en-GB
 ---
 
 <!--
-  AUDIENCE: The owner, engineers and AI agents working on the project.
-  PURPOSE:  Record an implementation plan as it was put for approval, the choices made, and what was delivered.
-  LOCATION: {project docs folder}/implementation-plans/YYYY-MM-DD_<item>-<slug>.md, with a row in that
-            folder's _index.md. {project docs folder} is whichever the project already uses (docs/ or
-            DOCS/); the registry's `implementation_plans` field names it.
-  TEMPLATE: templates/implementation-plan.template.md (portfolio root); copy it into the project's
-            {project docs folder}/templates/ on first use.
-  CONVENTION: portfolio-prompts/project-layout.md, Working norms (universal); adopted portfolio-wide
-            2026-10-06 from credit-dashboard-sut (its DR-041).
-  RULES:    Written before implementation starts. Once approved, the body is not edited to match the outcome;
-            the Outcome section is appended, and a changed plan is a new version (bump `version`, add a
-            'Changes in vN' line). Delete this comment from the written plan.
+For the owner, engineers and agents. Read the [development workflow](../../README.md#development-workflow).
+Use the existing DOCS/.implementation-plans/_index.md and the DR-019 and DR-020
+paths. Save the full proposal as DOCS/.implementation-plans/YYYY-MM-DD-short-title.md.
+Replace the example fields and prompts. Use a stable item or backlog ID. Keep
+the original UTC presentation time in `created`. Refresh `updated` and bump
+the index version at each transition. Use the table below for plan status.
+Backlog vocabulary remains Open, In Progress or Resolved.
+
+| Event | status | approved | delivered |
+|---|---|---|---|
+| Draft | draft | pending | pending |
+| Presented for review | proposed | in-progress | pending |
+| Explicit owner approval | approved | "YYYY-MM-DD" | pending |
+| Work after approval commit | in-progress | "YYYY-MM-DD" | in-progress |
+| Verified integrated delivery | implemented | "YYYY-MM-DD" | "YYYY-MM-DD" |
+
+Add approved-by and merge-authority when approved. Record the exact decision
+with the maintainer and a role-based summary here. Commit this plan and index
+before implementation. Verify authority on start, resume, each loop and before
+delegation. Stop if evidence is missing, stale, withdrawn or conflicting.
+Record unattended holds and the next decision. On blocked, deferred, rejected,
+cancelled or superseded keep earned dates and explain the stop.
+
+Preserve the approved body. Append evidence to Outcome. For a material change
+increment version, save a new -v2.md file, add Changes in v2, and index both.
+Set supersedes in the new plan to the original filename and superseded-by in
+the old plan to the new filename. Add reciprocal Markdown links. Obtain fresh
+approval and commit the replacement first. Keep each merge owner-controlled.
+After verification add delivered-by, pull-request and merge-commit where
+applicable. Keep language last. Delete this comment from the written plan.
 -->
 
-# Implementation plan: [REQUIRED: item and title]
+# [Item and title]
 
-**Goal.** [REQUIRED: what the item achieves and which gate or rule it serves]
+**Goal.** [Describe the result and the rule or gate it serves.]
+
+  - What is in scope and what is excluded?
+  - What observable result will establish acceptance?
 
 ## Evidence gathered before planning
 
-[REQUIRED: spikes, surveys and checks run before writing the plan, with what each showed. Say where they ran
-and that they changed nothing in the repository.]
+[Record the revision, environment and read-only checks, surveys or experiments.
+State what each showed and confirm that planning did not alter the implementation.]
 
 | Finding | Consequence for the plan |
 |---|---|
-| [finding] | [consequence] |
+| [Finding] | [Design constraint] |
+
+## Proposed design
+
+[Describe current and intended behaviour, affected Stacks, interfaces, data flow,
+alternatives, risks and mitigations. Follow the local authority order. Identify
+any structural decision required in the decision register before closure.]
 
 ## Steps
 
-[REQUIRED: numbered, specification first. Name every file to create or change, every pin, every check.]
-
-1. [step]
+1. [Start with the specifications and canonical features. Identify affected
+   copies or explain why they remain unchanged.]
+2. [List each file, pin, ordered action and check, including evidence paths.]
 
 ## Verification
 
-[REQUIRED: the checks and probes that will show the work is done, including at least one that must fail.]
+Use the [workflow checks](../../README.md#workflow-checks).
+[Specify prerequisites, commands and directories, expected results, a control
+that must fail and proof of recovery. Cover Stack evidence, audits, parity,
+CI and publication as applicable.]
 
 ## Delivery
 
-[REQUIRED: branch, PRs, who merges, and any follow-up in other repositories.]
+[Identify the branch, draft PR, owner merge decision, integration and deployment
+checks, record updates and any separately authorised follow-up.]
+
+## Rollback
+
+[How will the change be withdrawn or reverted, and how will recovery be verified?]
 
 ## Decisions put to the owner
 
-[REQUIRED: each choice with its options and the recommendation; then the owner's answer.]
+  - Which version and scope may proceed?
+  - Which checks and risks are accepted?
+  - Who may implement, publish and approve each merge?
 
-| Decision | Options | Recommended | Owner's answer |
+| Decision | Options | Recommended | Owner's answer and UTC date |
 |---|---|---|---|
-| [decision] | [options] | [option] | [answer, date] |
+| [Choice] | [Alternatives] | [Recommendation] | [Pending or decision] |
+
+## Owner authorisation
+
+[After approval, replace this prompt with a blockquoted public summary.
+Identify the owner by role, UTC date, approved version, scope, conditions
+and who may merge. Keep the original decision with the maintainer.]
 
 ## Outcome
 
-[Appended after delivery: what was delivered, where it differed from the plan and why, and links to the
-implementation log, PRs and commits.]
+[Append the actual changes, deviations, commands, counts, failures, skips and
+limitations. Link the implementation log, PRs, commits, CI, deployment evidence
+and handover. State unresolved decisions and the next check. Update the index.]

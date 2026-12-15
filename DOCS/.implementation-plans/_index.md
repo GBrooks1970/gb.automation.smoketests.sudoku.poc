@@ -1,7 +1,7 @@
 ---
-version: 51
+version: 52
 created: 2026-10-06T23:02Z
-updated: 2026-12-15T08:09Z
+updated: 2026-12-15T08:11Z
 project: gb.automation.smoketests.sudoku.poc
 type: implementation-plan-index
 language: en-GB
@@ -17,7 +17,7 @@ directory convention adapts the portfolio default to this dot-prefixed location.
 
 | Item | Plan | Approval | Outcome |
 |---|---|---|---|
-| LIFECYCLE-P7-B3 | [Sudoku development workflow v1](2026-12-15-lifecycle-p7-b3-workflow.md) | Approved by the project owner on 2026-12-10 for documentation only | [Scheduled audit verified](2026-12-15-lifecycle-p7-b3-workflow.md#scheduled-audit-evidence). Delivery pending. |
+| LIFECYCLE-P7-B3 | [Sudoku development workflow v1](2026-12-15-lifecycle-p7-b3-workflow.md) | Approved by the project owner on 2026-12-10 for documentation only | Delivery in-progress. [Scheduled audit verified](2026-12-15-lifecycle-p7-b3-workflow.md#scheduled-audit-evidence). |
 | SUD-MAINT-01 | [Restore the Sudoku dependency gates v1](2026-12-10-sud-maint-01-dependency-gates.md) | approved by the project owner on 2026-12-12 | Delivered 2026-12-12 in [PR #146](https://github.com/GBrooks1970/gb.automation.smoketests.sudoku.poc/pull/146) at `9be27ec`. [BACKLOG-102 delivery evidence](../.implementation-logs/2026-12-12_sud-maint-01-dependency-delivery.md). |
 | BACKLOG-101 / TRIAGE-31 | [Map a malformed percent-escape in an API path to a client error, not 500](2026-11-11-triage-31-malformed-percent-escape.md) | Owner approved Decisions 1–4, 2026-11-11 | Delivered in PR #141 / `927e755`; `errorHandler` maps route-parameter `URIError` to 400 `INVALID_URL_ENCODING` (must-fail baseline proven), `openapi.yaml` updated per DR-035, execution inventory re-measured (12 OpenAPI), all 8 parity gates pass, all-green CI |
 | BACKLOG-100 / TRIAGE-30 | [Surface loader errors from the TypeScript and Python LoadPuzzles abilities](2026-11-11-triage-30-surface-loader-errors.md) | Owner approved Decisions 1–4, 2026-11-11 | Delivered in PR #139 / `06692e2`; `LoadPuzzles.ts` and `load_puzzles.py` surface captured errors across all 5 getters (must-fail baseline proven), execution inventory re-measured (115 TS / 32 Python), all 8 parity gates pass, all-green CI |

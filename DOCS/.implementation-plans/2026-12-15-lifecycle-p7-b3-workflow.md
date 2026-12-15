@@ -1,16 +1,16 @@
 ---
 version: 1
 created: 2026-12-09T18:15Z
-updated: 2026-12-15T08:09Z
+updated: 2026-12-15T08:14Z
 local-edition-created: 2026-12-15T08:09Z
 project: gb.automation.smoketests.sudoku.poc
 type: implementation-plan
 item: LIFECYCLE-P7-B3
-status: approved
+status: in-progress
 approved: "2026-12-10"
 approved-by: project owner
 merge-authority: owner
-delivered: pending
+delivered: in-progress
 language: en-GB
 ---
 
@@ -117,6 +117,12 @@ The project owner accepted the following recommendations on 10 December 2026.
   - **Scope.** Deliver only documentation. Refer repairs and waivers separately.
   - **Publication.** Permit scoped commits, push and draft review. Retain all
     merge decisions and require fresh approval for a changed design.
+
+## Owner authorisation
+
+> Public decision summary. The project owner approved LIFECYCLE-P7-B3 v1
+> on 10 December 2026 for this documentation change, subject to the path
+> and scheduled audit checks. The owner retains each merge decision.
 
 ## Outcome
 

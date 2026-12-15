@@ -2,6 +2,9 @@
 
 This file gives AI assistants the minimum current context needed to work in this repository without breaking Reference Architecture parity.
 
+Follow the [development workflow](README.md#development-workflow) before
+starting, resuming or delegating work. Use the authority order below.
+
 ## Authority Order
 
 When documents conflict, use this order:

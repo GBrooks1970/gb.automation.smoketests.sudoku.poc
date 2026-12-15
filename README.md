@@ -15,6 +15,87 @@ This repository is public. The
 records the technical evidence and owner decisions that preceded publication. Repository visibility
 remains an owner-controlled GitHub setting; documentation changes do not change it.
 
+## Development Workflow
+
+  - **What is authoritative now?** Start with the [backlog](DOCS/.planning/backlog.md)
+    for work status and the [plan index](DOCS/.implementation-plans/_index.md)
+    for decisions. Resolve conflicts in the order below. Follow the
+    [platform specification](DOCS/.design/sudoku-solver-platform-specification.md)
+    and [shared features](features-shared/) before changing a Stack.
+    A candidate, old worklist or previous handover grants no authority.
+  - **Does the change need a plan?** For read-only investigation, planning,
+    factual record updates, handovers or corrections that preserve meaning,
+    record the exemption and reason. Existing checks still apply. For substantive
+    work, copy the [plan template](DOCS/.templates/implementation-plan.template.md)
+    to `DOCS/.implementation-plans/YYYY-MM-DD-short-title.md`, add a row to
+    the existing index and present the full proposal. Stop for explicit
+    owner approval of that version.
+  - **May work start or continue?** Record the owner, version, scope, date
+    and merge authority. Commit the approved plan and index before implementation.
+    Check the latest decision on start, resume, each loop and before delegation.
+    Stop on missing, stale, conflicting or withdrawn authority. If unattended,
+    record the hold and the decision needed. For a material change, keep the
+    original, link a new `-v2.md` plan in both directions and seek fresh approval.
+  - **What proves delivery?** Run the [checks below](#workflow-checks).
+    Show that a relevant failure is detected and that recovery passes.
+    Record commands, counts, skips, limitations and rollback. Open a draft,
+    inspect CI on that revision and obtain a separate owner decision for
+    each merge. Verify the integrated revision and any deployment before
+    dating delivery.
+  - **What remains?** Append results and outstanding decisions to the plan's
+    Outcome. Update its index row, link the [implementation logs](DOCS/.implementation-logs/)
+    and leave a handover with the next check. See the
+    [dependency repair handover](DOCS/.implementation-logs/2026-12-12_sud-maint-01-dependency-delivery.md)
+    for an example. Ask the maintainer for private decision evidence when needed.
+
+### Authority and plan status
+
+In descending order, use the [decision register](decision-register.md),
+[reference architecture v1.16](DOCS/reference-architecture.md),
+[alignment analysis](DOCS/.analysis/ref-arch-alignment_2026-05-15.md),
+[Stack documentation](demo-apps/demoapp001-typescript-cypress/docs/)
+and [agent guide](CLAUDE.md#authority-order). DR-019 and DR-020 govern
+layout and naming. Keep the existing `_index.md` and dot-prefixed folders.
+Backlog items use only `Open`, `In Progress` or `Resolved`.
+
+Track plan fields `approved` and `delivered` independently. Use `pending`
+before each milestone starts, `in-progress` during review or delivery and
+a quoted UTC date when achieved. Stop on `blocked`, `deferred`, `rejected`,
+`cancelled` or `superseded`. Preserve earned dates and the reason for stopping.
+Recheck authority before continuing.
+
+### Workflow checks
+
+Use PowerShell 7 and follow [CI](.github/workflows/ci.yml) for exact arguments,
+coverage floors and report paths. Run Stack commands in their own directories.
+
+  - [TypeScript](demo-apps/demoapp001-typescript-cypress/) uses Node 24.
+    Run `npm ci`, then `npm run` for `build`, `lint`, `format:check`, `test:api`,
+    `verify:openapi`, `test:coverage:ci` and `test:ci`. The Cypress-named
+    directory runs the shared scenarios through Cucumber.js and Serenity/JS.
+  - [Python](demo-apps/demoapp002-python-pytest/) uses a clean Python 3.13
+    environment. Run `python -m pip install -c requirements-test.lock -e ".[test]"`,
+    `python -m coverage run -m pytest tests/component`, the coverage reports
+    and `python -m pytest` with CI's JUnit and Cucumber outputs.
+  - [C#](demo-apps/demoapp003-csharp-specflow/) uses .NET SDK 10.
+    Run `dotnet restore --locked-mode` and `dotnet test --no-restore` for
+    the component and Reqnroll projects with CI's coverage and results options.
+
+From the repository root, run `./.batch/run-parity-checks.ps1`. For each Stack,
+use the CI sequence for `test-then-assertion-mutations.ps1`,
+`invoke-dependency-audit.ps1` and `check-ci-evidence.ps1` under `.batch/`.
+Keep the native results. Run `node --test tools/parity-page/tests/*.test.mjs`,
+`node tools/parity-page/check-parity.mjs` and
+`node tools/parity-page/build-page.mjs --out parity-page-dist`. Require the
+three Stack jobs, results parity and the combined gate. The [weekly audit](.github/workflows/dependency-audit.yml)
+is a separate check under DR-039 and DR-048.
+
+Pull requests skip Pages publication. On main, check the deployed SHA,
+[visualiser](https://gbrooks1970.github.io/gb.automation.smoketests.sudoku.poc/)
+and [parity page](https://gbrooks1970.github.io/gb.automation.smoketests.sudoku.poc/parity/).
+Withdraw a failing draft or propose a reviewed revert after integration.
+Preserve the evidence and repeat affected checks.
+
 ## Overview
 
 This repository contains:
