@@ -1,7 +1,7 @@
 ---
-version: 53
+version: 54
 created: 2026-10-06T23:02Z
-updated: 2026-12-20T20:17Z
+updated: 2026-12-20T21:45Z
 project: gb.automation.smoketests.sudoku.poc
 type: implementation-plan-index
 language: en-GB
@@ -17,7 +17,7 @@ directory convention adapts the portfolio default to this dot-prefixed location.
 
 | Item | Plan | Approval | Outcome |
 |---|---|---|---|
-| SUD-MAINT-02 | [Tranche 1 consolidated maintenance, soundness, container parity, P-15 controls and toolchain refresh v1](2026-12-15-sud-maint-02-tranche-1-maintenance.md) | approved by Gary Brooks on 2026-12-16 (`Approve REVIEWS-INDEX-RULE v1 and all 7 Tranche 1 child plans`); merge authority: owner | pending (approved plan committed before implementation; covers BACKLOG-103 to BACKLOG-111; Risk 5 bounded as follow-up SUD-MAINT-03 / BACKLOG-112) |
+| SUD-MAINT-02 | [Tranche 1 consolidated maintenance, soundness, container parity, P-15 controls and toolchain refresh v1](2026-12-15-sud-maint-02-tranche-1-maintenance.md) | approved by Gary Brooks on 2026-12-16 (`Approve REVIEWS-INDEX-RULE v1 and all 7 Tranche 1 child plans`); merge authority: owner | in-progress (WS-1..WS-6 implemented on `maint/sud-maint-02-tranche-1`, PR verification & owner merge pending; [implementation log](../.implementation-logs/2026-12-20_sud-maint-02-tranche-1-maintenance.md); Risk 5 bounded as SUD-MAINT-03 / BACKLOG-112) |
 | LIFECYCLE-P7-B3 | [Sudoku development workflow v1](2026-12-15-lifecycle-p7-b3-workflow.md) | Approved by the project owner on 2026-12-10 for documentation only | Delivery in-progress. [Scheduled audit](2026-12-15-lifecycle-p7-b3-workflow.md#scheduled-audit-evidence) and [local results](2026-12-15-lifecycle-p7-b3-workflow.md#local-verification-on-15-december-2026). |
 | SUD-MAINT-01 | [Restore the Sudoku dependency gates v1](2026-12-10-sud-maint-01-dependency-gates.md) | approved by the project owner on 2026-12-12 | Delivered 2026-12-12 in [PR #146](https://github.com/GBrooks1970/gb.automation.smoketests.sudoku.poc/pull/146) at `9be27ec`. [BACKLOG-102 delivery evidence](../.implementation-logs/2026-12-12_sud-maint-01-dependency-delivery.md). |
 | BACKLOG-101 / TRIAGE-31 | [Map a malformed percent-escape in an API path to a client error, not 500](2026-11-11-triage-31-malformed-percent-escape.md) | Owner approved Decisions 1–4, 2026-11-11 | Delivered in PR #141 / `927e755`; `errorHandler` maps route-parameter `URIError` to 400 `INVALID_URL_ENCODING` (must-fail baseline proven), `openapi.yaml` updated per DR-035, execution inventory re-measured (12 OpenAPI), all 8 parity gates pass, all-green CI |

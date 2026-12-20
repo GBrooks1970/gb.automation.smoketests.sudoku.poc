@@ -1,7 +1,7 @@
 ---
 version: 1
 created: 2026-12-15T20:24Z
-updated: 2026-12-20T20:20Z
+updated: 2026-12-20T21:45Z
 project: gb.automation.smoketests.sudoku.poc
 type: implementation-plan
 item: SUD-MAINT-02
@@ -322,4 +322,4 @@ Umbrella direction (`XPS-01 v1` + 2026-12-14 owner interview A5, Gary Brooks) au
 
 ## Outcome
 
-Approved on 2026-12-16 (`status: approved`, `delivered: pending`). Approval record and backlog allocation committed prior to any code, feature, container, or dependency mutation.
+Approved on 2026-12-16 (`status: approved`, `approved-by: Gary Brooks`, `merge-authority: owner`). Approval record and backlog allocation committed first (`5b11168`), followed by `DR-053` (`653f2cd`) and isolated per-workstream commits for WS-1 (`27fe9b9`), WS-2 (`b42f35a`), WS-3 (`03317e7`), WS-4 (`380d9e0`), WS-5 (`ee276eb`), and WS-6 (`2026-12-20`). Native measurements refreshed (`117` TS / `12` OpenAPI / `34` Python / `32` C#), `0` advisories across npm/pip/NuGet, and delivery evidence recorded in [`2026-12-20_sud-maint-02-tranche-1-maintenance.md`](../.implementation-logs/2026-12-20_sud-maint-02-tranche-1-maintenance.md). `delivered` remains `in-progress` pending PR CI verification, owner merge decision, post-merge `main` CI/Pages verification, and post-merge Dependabot PR closure (`#123, #124, #125, #143, #145, #148` per `SD-4`).

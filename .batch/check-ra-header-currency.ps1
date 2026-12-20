@@ -352,12 +352,68 @@ $claims = @(
     @{ Name = 'implemented OpenAPI authority pointer'; File = 'DOCS/.design/rest-api-wrapper.md'; Pattern = [regex]::Escape('demo-apps/demoapp001-typescript-cypress/docs/openapi.yaml'); Expected = 'implemented OpenAPI path' }
     @{ Name = 'DOCS index historical REST status'; File = 'DOCS/README.md'; Pattern = 'Historical proposal; implemented authority is OpenAPI'; Expected = 'historical REST/OpenAPI authority status' }
     @{ Name = 'current BACKLOG-021 resolution'; File = 'DOCS/.planning/backlog.md'; Pattern = [regex]::Escape("migrated to .NET $dotnetMajor, Reqnroll"); Expected = 'current .NET/Reqnroll migration note' }
+    @{ Name = 'platform specification scenario count'; File = 'DOCS/.design/sudoku-solver-platform-specification.md'; Pattern = [regex]::Escape("currently $($counts.Scenarios) scenarios"); Expected = "currently $($counts.Scenarios) scenarios" }
 )
 
 Write-Host ""
 Write-Host 'Stable live-documentation claims'
 foreach ($claim in $claims) {
     Test-RequiredClaim $claim.Name $claim.File $claim.Pattern $claim.Expected
+}
+
+$platformSpecPath = Get-RepositoryPath 'DOCS/.design/sudoku-solver-platform-specification.md'
+if (-not (Test-Path -LiteralPath $platformSpecPath -PathType Leaf)) {
+    Write-Host '  FAIL  platform specification RA version - file not found: DOCS/.design/sudoku-solver-platform-specification.md'
+    $script:OverallPass = $false
+} else {
+    $platformSpecContent = Get-Content -LiteralPath $platformSpecPath -Raw -Encoding UTF8
+    if ($null -eq $platformSpecContent) { $platformSpecContent = '' }
+    $raVersionMatches = [regex]::Matches($platformSpecContent, '(?:reference-architecture\.md[`)]*\s*\(?(?:currently\s+)?|Reference Architecture\s*\()v([\d.]+)')
+    if ($raVersionMatches.Count -ge 1 -and (@($raVersionMatches | Where-Object { $_.Groups[1].Value -ne $activeVersion }).Count -eq 0)) {
+        Write-Host "  OK    platform specification RA version (v$activeVersion across $($raVersionMatches.Count) references)"
+    } else {
+        Write-Host "  FAIL  platform specification RA version - expected every RA citation in DOCS/.design/sudoku-solver-platform-specification.md to match v$activeVersion"
+        $script:OverallPass = $false
+    }
+}
+
+$backlogPath = Get-RepositoryPath 'DOCS/.planning/backlog.md'
+if (-not (Test-Path -LiteralPath $backlogPath -PathType Leaf)) {
+    Write-Host '  FAIL  backlog summary and sprint focus consistency - file not found: DOCS/.planning/backlog.md'
+    $script:OverallPass = $false
+} else {
+    $backlogContent = Get-Content -LiteralPath $backlogPath -Raw -Encoding UTF8
+    if ($null -eq $backlogContent) { $backlogContent = '' }
+    $openMatch = [regex]::Match($backlogContent, '(?m)^\|\s*Open\s*\|\s*(\d+)\s*\|\s*$')
+    $inProgMatch = [regex]::Match($backlogContent, '(?m)^\|\s*In Progress\s*\|\s*(\d+)\s*\|\s*$')
+    $resolvedMatch = [regex]::Match($backlogContent, '(?m)^\|\s*Resolved\s*\|\s*(\d+)\s*\|\s*$')
+    $totalMatch = [regex]::Match($backlogContent, '(?m)^\|\s*\*\*Total\*\*\s*\|\s*\*\*(\d+)\*\*\s*\|\s*$')
+    $focusMatch = [regex]::Match($backlogContent, '(?m)^\|\s*Current sprint focus\s*\|\s*(.+?)\s*\|\s*$')
+    if (-not ($openMatch.Success -and $inProgMatch.Success -and $resolvedMatch.Success -and $totalMatch.Success -and $focusMatch.Success)) {
+        Write-Host '  FAIL  backlog summary and sprint focus consistency - missing Summary count rows or Current sprint focus row'
+        $script:OverallPass = $false
+    } else {
+        $openCount = [int]$openMatch.Groups[1].Value
+        $inProgCount = [int]$inProgMatch.Groups[1].Value
+        $resolvedCount = [int]$resolvedMatch.Groups[1].Value
+        $totalCount = [int]$totalMatch.Groups[1].Value
+        $focusText = $focusMatch.Groups[1].Value
+        $focusOpenMatch = [regex]::Match($focusText, '(\d+)\s+Open\b')
+        $focusInProgMatch = [regex]::Match($focusText, '(\d+)\s+In Progress\b')
+        $focusResolvedMatch = [regex]::Match($focusText, '(\d+)\s+Resolved\b')
+        $focusTotalMatch = [regex]::Match($focusText, '(\d+)\s+Total\b')
+        $countsValid = (($openCount + $inProgCount + $resolvedCount) -eq $totalCount) -and
+            $focusOpenMatch.Success -and ([int]$focusOpenMatch.Groups[1].Value -eq $openCount) -and
+            $focusInProgMatch.Success -and ([int]$focusInProgMatch.Groups[1].Value -eq $inProgCount) -and
+            $focusResolvedMatch.Success -and ([int]$focusResolvedMatch.Groups[1].Value -eq $resolvedCount) -and
+            $focusTotalMatch.Success -and ([int]$focusTotalMatch.Groups[1].Value -eq $totalCount)
+        if ($countsValid) {
+            Write-Host "  OK    backlog summary and sprint focus consistency ($openCount Open, $inProgCount In Progress, $resolvedCount Resolved, $totalCount Total)"
+        } else {
+            Write-Host "  FAIL  backlog summary and sprint focus consistency - Summary ($openCount/$inProgCount/$resolvedCount/$totalCount) disagrees with Current sprint focus"
+            $script:OverallPass = $false
+        }
+    }
 }
 
 Write-Host ''

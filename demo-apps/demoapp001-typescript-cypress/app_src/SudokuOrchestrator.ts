@@ -11,17 +11,21 @@ import {
 
 /**
  * Main Controller for Sudoku Logic.
- * Orchestrates the application of basic Sudoku solving techniques.
+ * Orchestrates the application of five deterministic Sudoku solving techniques.
  *
- * This class implements the solving strategy outlined in ALGORITHM_Sudoku_Basic_Solver.txt
- * by coordinating three fundamental techniques in order of efficiency:
+ * This class implements the deterministic solving pipeline defined in
+ * `DOCS/.algorithm/sudoku-basic-solver.md`, `DOCS/.algorithm/naked-pairs.md`,
+ * and `DOCS/.algorithm/x-wing.md` (DR-041), coordinating five techniques in
+ * order of cost:
  *
- * 1. Unit Completion - Fastest: O(n) per unit, fills obvious single-empty-cell situations
- * 2. Hidden Singles - Medium: Scans for digits that can only go in one place per unit
- * 3. Naked Singles - Slowest: O(n²), examines each cell's remaining candidates
+ * 1. Unit Completion - O(n) per unit, fills obvious single-empty-cell situations
+ * 2. Hidden Singles - Scans digits 1-9 for the only valid cell per unit
+ * 3. Naked Singles - Examines each cell's remaining candidates
+ * 4. Naked Pairs - Eliminates pair digits from peer cells in rows, columns, and blocks
+ * 5. X-Wing - Eliminates parallel-line candidates across rows and columns
  *
  * The orchestrator repeats this cycle until either the puzzle is solved or no
- * further progress can be made (requiring advanced techniques like Naked Pairs, X-Wing, etc.)
+ * further progress can be made (without backtracking or brute-force search).
  */
 export class SudokuOrchestrator {
   private auditLogger?: AuditLogger;
@@ -39,9 +43,9 @@ export class SudokuOrchestrator {
   }
 
   /**
-   * Solves the Sudoku puzzle using basic techniques.
+   * Solves the Sudoku puzzle using the five deterministic techniques.
    *
-   * @returns "SOLVED" if the puzzle is complete, "STUCK_ON_ADVANCED_LOGIC" if basic techniques are insufficient
+   * @returns "SOLVED" if the puzzle is complete, "STUCK_ON_ADVANCED_LOGIC" if none of the five techniques makes further progress
    */
   public solve(): string {
     this.attemptSequence = 0;

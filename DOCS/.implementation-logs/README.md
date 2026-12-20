@@ -74,6 +74,7 @@ YYYY-MM-DD_short-session-topic.md
 | [2026-11-11_triage-31-malformed-percent-escape.md](2026-11-11_triage-31-malformed-percent-escape.md) | 2026-11-11 | BACKLOG-101 / TRIAGE-31 Map a malformed percent-escape in an API path to a client error, not 500 |
 | [2026-12-12_sud-maint-01-dependency-gates.md](2026-12-12_sud-maint-01-dependency-gates.md) | 2026-12-12 | BACKLOG-102 repair and local acceptance |
 | [2026-12-12_sud-maint-01-dependency-delivery.md](2026-12-12_sud-maint-01-dependency-delivery.md) | 2026-12-12 | BACKLOG-102 main audit, CI and published evidence |
+| [2026-12-20_sud-maint-02-tranche-1-maintenance.md](2026-12-20_sud-maint-02-tranche-1-maintenance.md) | 2026-12-20 | SUD-MAINT-02 Tranche 1 maintenance (WS-1 through WS-6; BACKLOG-103..111, DR-053) |
 
 
 ---

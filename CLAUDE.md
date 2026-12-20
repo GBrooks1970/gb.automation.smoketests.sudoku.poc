@@ -128,9 +128,9 @@ Run DEMOAPP001 commands from `demo-apps/demoapp001-typescript-cypress/`.
 |---------|---------|
 | `npm ci` | Install locked dependencies |
 | `npm run build` | Compile TypeScript |
-| `npm run lint` | Run ESLint over app source |
-| `npm run format:check` | Check Prettier formatting for app source |
-| `npm test` | Run 115 component tests, then 55 Cucumber/Serenity Screenplay scenarios |
+| `npm run lint` | Run ESLint over app source, tests, and tooling |
+| `npm run format:check` | Check Prettier formatting for app source, tests, and tooling |
+| `npm test` | Run 117 component tests, then 55 Cucumber/Serenity Screenplay scenarios |
 | `npm run test:ci` | Run the same tests while emitting Cucumber JSON and JUnit evidence |
 | `npm run test:coverage` | Enforce the DR-038 component-coverage floors |
 | `npm run test:coverage:ci` | Enforce the same floors and emit LCOV evidence |
@@ -147,7 +147,7 @@ Run DEMOAPP002 commands from `demo-apps/demoapp002-python-pytest/`.
 | Command | Purpose |
 |---------|---------|
 | `python -m pip install -c requirements-test.lock -e ".[test]"` | Install constrained Python Stack test dependencies |
-| `python -m pytest` | Run 32 component tests plus 55 pytest-bdd scenarios (87 total) |
+| `python -m pytest` | Run 34 component tests plus 55 pytest-bdd scenarios (89 total) |
 | `python -m pip_audit --local --skip-editable --format=json` | Audit the resolved Python environment with the governed tool |
 
 Run DEMOAPP003 commands from `demo-apps/demoapp003-csharp-specflow/`.
@@ -155,7 +155,7 @@ Run DEMOAPP003 commands from `demo-apps/demoapp003-csharp-specflow/`.
 | Command | Purpose |
 |---------|---------|
 | `dotnet restore --locked-mode` | Restore locked C# Stack dependencies |
-| `dotnet test --no-restore` | Run 30 component tests plus 55 Reqnroll tests (85 total) |
+| `dotnet test --no-restore` | Run 32 component tests plus 55 Reqnroll tests (87 total) |
 | `dotnet package list --vulnerable --include-transitive --format json --no-restore` | Audit the locked .NET 10 dependency graph |
 | `dotnet run --project tooling/performance/DemoApp003.Performance.csproj --configuration Release` | Run C# reporting-only benchmarks |
 
@@ -259,9 +259,9 @@ the Authority Order above.
 | Rule | Current instruction |
 |------|---------------------|
 | Decision authority | `decision-register.md` wins over restatements elsewhere |
-| Feature source | `features-shared/` is canonical; Stack features are copies with stack tags |
+| Feature source | `features-shared/` is canonical; Stack features are byte-identical copies without Stack-specific tags (DR-050) |
 | Memory keys | Constant name must equal string value exactly |
-| Step text | Stack-local Gherkin text must match canonical text except local tags |
+| Step text | Stack-local Gherkin text must match canonical text byte-for-byte |
 | Backlog statuses | Use exactly `Open`, `In Progress`, or `Resolved` for backlog item status |
 | Templates | Use `DOCS/.templates/*.template.md` files |
 | Review outputs | New reviews go under `DOCS/.review/` with `CODE_REVIEW_[AGENT]_v[N]_[UTC]/` |
@@ -273,9 +273,9 @@ the Authority Order above.
 
 | Risk | Area | What to check |
 |------|------|---------------|
-| Feature drift | `features-shared/` and Stack `tests/features/` | Canonical body and Stack-local body should match after local tag differences |
-| Step coupling | `tests/screenplay/step_definitions/*.steps.ts` | Prefer `actor.attemptsTo(...)` and `actor.answer(...)`; direct Ability calls are MIG-05 debt |
-| Memory parity | `tests/screenplay/support/memory-keys.ts` | Names and string values must match exactly; runtime Actor Memory wiring is MIG-04 debt |
+| Feature drift | `features-shared/` and Stack `tests/features/` | Canonical body and Stack-local copies must match byte-for-byte (DR-050) |
+| Step coupling | `tests/screenplay/step_definitions/*.steps.ts` | Prefer `actor.attemptsTo(...)` and `actor.answer(...)`; residual pre-existing Layer-2 coupling is bounded as `BACKLOG-112` (`SUD-MAINT-03`) |
+| Memory parity | `tests/screenplay/support/memory-keys.ts` | Names and string values must match exactly across all three Stacks (MIG-04 resolved; gated by `check-memory-key-parity.ps1`) |
 | Grid mutation | `SudokuSolver` constructor | Preserve deep-copy behavior from `origGrid` to `grid` |
 | Hidden Singles | `SudokuSolver.hiddenSingles()` | Preserve row, column, and block checks |
 | Document naming drift | New authored docs in DOCS/ | Must use kebab-case (DR-020); check before creating any new .md file |
@@ -290,9 +290,8 @@ the Authority Order above.
 | `DOCS/.architecture/screenplay-parity-contract.md` | Memory keys, Tasks, Questions, and parity signatures |
 | `DOCS/.architecture/subject-app-contract.md` | Active `@util` and future `@cli` surface contracts |
 | `DOCS/.architecture/validation-boundaries.md` | Validation layer responsibilities: loader = structure, solver/API = constraints (DR-035) |
-| `DOCS/.architecture/orchestration-design.md` | Build, test, metrics, and retention design |
+| `DOCS/.architecture/orchestration-design.md` | Build, test, metrics, retention, CI evidence, dependency-audit threshold and bounded-exception policy (DR-039) |
 | `DOCS/.architecture/logging-design.md` | Logging and reporting strategy |
-| `DOCS/.architecture/orchestration-design.md` | CI evidence, dependency-audit threshold and bounded-exception policy (DR-039) |
 | `DOCS/.planning/backlog.md` | Authoritative backlog content |
 | `DOCS/.design/naming-conventions.md` | Authoritative naming conventions (DR-020: kebab-case for all authored docs) |
 | `DOCS/.analysis/analysis-document-naming-kebab-case-20260516.md` | Document naming impact assessment and migration log (Phases 0–4) |
