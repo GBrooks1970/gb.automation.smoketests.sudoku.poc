@@ -313,6 +313,58 @@ jobs:
           if-no-files-found: error
           retention-days: 7
 
+  compose-verification:
+    name: Docker Compose verification parity
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+
+      - name: Validate Compose configuration
+        run: docker compose config --quiet
+
+      - name: Build and verify DEMOAPP001 container (with DR-038 coverage floor)
+        run: |
+          docker compose build demoapp001-tests
+          docker compose run --rm demoapp001-tests
+
+      - name: Build and verify DEMOAPP002 container (with DR-038 coverage floor)
+        run: |
+          docker compose build demoapp002-tests
+          docker compose run --rm demoapp002-tests
+
+      - name: Build and verify DEMOAPP003 container (with DR-038 coverage floor)
+        run: |
+          docker compose build demoapp003-tests
+          docker compose run --rm demoapp003-tests
+
+      - name: Verify DEMOAPP003 container fails closed below coverage floor
+        run: |
+          set +e
+          docker compose run --rm demoapp003-tests bash -lc '
+            tmp="$(mktemp -d)"
+            trap "rm -rf \"$tmp\"" EXIT
+            printf "<?xml version=\"1.0\"?><coverage lines-covered=\"75\" lines-valid=\"100\" branches-covered=\"85\" branches-valid=\"100\"></coverage>\n" > "$tmp/coverage.cobertura.xml"
+            dotnet run tooling/coverage/CheckCoverage.cs -- "$tmp" 80 80
+          '
+          code=$?
+          set -e
+          if [ "$code" -eq 0 ]; then
+            echo "FAIL: expected below-floor coverage check inside demoapp003-tests container to fail"
+            exit 1
+          fi
+          echo "PASS: below-floor coverage check inside demoapp003-tests container failed closed (exit $code)"
+
+      - name: Verify parity-checks container
+        run: docker compose run --rm parity-checks
+
+      - name: Build performance-benchmarks container
+        run: docker compose --profile benchmark build performance-benchmarks
+
   gate:
     name: Gate (all stacks green)
     runs-on: ubuntu-latest
@@ -322,6 +374,7 @@ jobs:
       - demoapp002-python-pytest
       - demoapp003-csharp-specflow
       - parity
+      - compose-verification
 
     steps:
       - name: All stacks green and parity verified

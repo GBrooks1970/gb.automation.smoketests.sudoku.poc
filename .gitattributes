@@ -3,3 +3,4 @@
 
 # Prettier checks TypeScript source with LF on every supported checkout platform
 *.ts text eol=lf
+*.sh text eol=lf

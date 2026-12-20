@@ -2,4 +2,6 @@ bin/
 obj/
 **/bin/
 **/obj/
+.nuget/
+**/.nuget/
 .vs/
