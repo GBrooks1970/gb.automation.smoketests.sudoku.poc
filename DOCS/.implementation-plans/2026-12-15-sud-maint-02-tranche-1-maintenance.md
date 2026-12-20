@@ -1,15 +1,15 @@
 ---
 version: 1
 created: 2026-12-15T20:24Z
-updated: 2026-12-20T20:17Z
+updated: 2026-12-20T20:20Z
 project: gb.automation.smoketests.sudoku.poc
 type: implementation-plan
 item: SUD-MAINT-02
-status: approved
+status: in-progress
 approved: "2026-12-16"
 approved-by: Gary Brooks
 merge-authority: owner
-delivered: pending
+delivered: in-progress
 language: en-GB
 ---
 

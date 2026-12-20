@@ -1,7 +1,7 @@
 # Decision Register
 
 **Project:** gb.automation.smoketests.sudoku.poc
-**Last Updated:** 2026-11-10 - DR-050 three-stack puzzles fixture copy parity and tagless canonical feature replication (BACKLOG-094). Earlier, 2026-11-09: DR-049 candidate observation APIs and precondition validation for advanced strategy scenarios (BACKLOG-090). Earlier, 2026-11-06: DR-048 runs the DR-039 dependency audits weekly in an audit-only workflow (BACKLOG-083). Earlier, 2026-09-30: DR-046 records tutor request ownership and auto-play cancellation for TRIAGE-07; DR-044/045 govern technique grading and generator exhaustion; DR-047 bounds the three-stack parity evidence page (BACKLOG-075).
+**Last Updated:** 2026-12-20 - DR-053 align canonical invalid-dimensions scenario wording with DR-035 `PuzzleLoader` structural validation boundary (BACKLOG-109 / SUD-MAINT-02). Earlier, 2026-11-10: DR-052 permit exact behavioural literals in canonical features (RA v1.16); DR-051 five-technique canonical feature narrative; DR-050 three-stack puzzles fixture copy parity and tagless canonical feature replication (BACKLOG-094). Earlier, 2026-11-09: DR-049 candidate observation APIs and precondition validation for advanced strategy scenarios (BACKLOG-090). Earlier, 2026-11-06: DR-048 runs the DR-039 dependency audits weekly in an audit-only workflow (BACKLOG-083). Earlier, 2026-09-30: DR-046 records tutor request ownership and auto-play cancellation for TRIAGE-07; DR-044/045 govern technique grading and generator exhaustion; DR-047 bounds the three-stack parity evidence page (BACKLOG-075).
 **Governed by:** `reference-architecture.md` v1.16 §10.6
 **Template:** `DOCS/.templates/decision-record.template.md`
 
@@ -2975,6 +2975,60 @@ Claude Code Review v2 Risk 7 identified this as an architectural inconsistency: 
 - BACKLOG-078 — Exact Then assertions.
 - BACKLOG-096 / TRIAGE-26 — The authorised implementation item.
 ---
+
+## DR-053 — Align Canonical Invalid-Dimensions Scenario Wording with DR-035 (`PuzzleLoader` Structural Validation Boundary)
+
+**Date:** 2026-12-20
+**Status:** Accepted — 2026-12-20
+
+### Context
+
+DR-035 establishes the validation-layer boundary across all three Stacks: `PuzzleLoader` owns structural validation (exact 9x9 dimensions, integer types, 0-9 value range), while `SudokuSolver` and the REST API own Sudoku constraint validation and assume structurally valid grids from the loader or API validator.
+
+However, the canonical feature file `features-shared/util-tests/sudoku-solver/BasicSudokuSolverLogic.feature` line 343 in `Scenario: Handle grid with invalid dimensions` read:
+
+```gherkin
+  Scenario: Handle grid with invalid dimensions
+    Given an invalid grid with only 8 rows
+    When attempting to create a SudokuSolver
+    Then an appropriate error should be thrown
+```
+
+Because `SudokuSolver` constructors do not validate grid dimensions under DR-035, all three Stacks satisfied this scenario (and three related error-handling scenarios) via a fabricated `SimulateError` Screenplay Task rather than exercising real production validation code. The Antigravity Gemini 4 v1 code review (Risk 4) identified this as false assurance, and owner decision A5-3 / SD-1 (approved 2026-12-16 in `SUD-MAINT-02 v1`) chose to preserve DR-035 unchanged, reword the canonical step to reflect real `PuzzleLoader` structural validation, and retire `SimulateError` across all three Stacks in favour of a real temporary-file `LoadPuzzleFile` Task.
+
+### Decision
+
+1. **Preserve DR-035 Unchanged:** `PuzzleLoader` remains the authoritative structural validation boundary across all three Stacks; `SudokuSolver` constructors do not duplicate structural dimension validation.
+2. **Canonical Step Rewording:** Update line 343 of `features-shared/util-tests/sudoku-solver/BasicSudokuSolverLogic.feature` in `Scenario: Handle grid with invalid dimensions` from:
+   `When attempting to create a SudokuSolver`
+   to:
+   `When attempting to load the puzzle via PuzzleLoader`
+3. **Byte-Identical Feature Replication:** Propagate the updated canonical feature file byte-identically to all three Stack feature copies (`demoapp001`, `demoapp002`, `demoapp003`) per DR-050, keeping total scenario count (`55`) and step count (`309`) unchanged.
+4. **Retire Fabricated Errors:** Replace `SimulateError` across all three Stacks with real temporary-file `PuzzleLoader` invocations (`LoadPuzzleFile`) that capture real loader errors into `LAST_ERROR` with no hardcoded fallback error strings.
+
+### Consequences
+
+**Outcomes:**
+- Every bad-input BDD scenario exercises real `PuzzleLoader` validation code instead of fabricated error strings.
+- Canonical Gherkin wording matches the DR-035 architectural validation boundary.
+- Scenario count (`55`) and step count (`309`) remain invariant across all three Stacks.
+
+**Trade-offs:**
+- Step definitions in all three Stacks are updated in lockstep to bind `When attempting to load the puzzle via PuzzleLoader`.
+
+### Alternatives Considered
+
+**Alternative: Add dimension validation to `SudokuSolver` constructors**
+- Description: Keep the original step text and validate 9x9 dimensions inside `SudokuSolver` constructors across all three Stacks.
+- Rejected because: Violates DR-035's separation between loader structural validation and solver constraint logic, and would duplicate validation responsibilities across layers.
+
+### Related Decisions
+
+- DR-007 — Establish `features-shared/` as Canonical Feature Store.
+- DR-035 — Validation-layer boundaries (`PuzzleLoader` = structure; `SudokuSolver`/API = constraints).
+- DR-050 — Automated `puzzles.json` copy parity gate and tagless canonical feature replication.
+- BACKLOG-109 / SUD-MAINT-02 (WS-3) — Authorised implementation item.
+---
 ## Proposed Decisions
 
 *None at this time.*
@@ -2994,5 +3048,5 @@ Claude Code Review v2 Risk 7 identified this as an architectural inconsistency: 
 
 ---
 
-*Last entry: DR-052 (Accepted). Next ID: DR-053.*
+*Last entry: DR-053 (Accepted). Next ID: DR-054.*
 *Any change to a normative rule in this register MUST be applied to all Stacks simultaneously.*
