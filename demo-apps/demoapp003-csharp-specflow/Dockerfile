@@ -4,7 +4,7 @@ WORKDIR /workspace
 
 ENV NUGET_PACKAGES=/workspace/.nuget/packages
 
-RUN useradd -m -u 1000 appuser \
+RUN useradd -m -s /bin/bash appuser \
     && mkdir -p /workspace/.nuget/packages \
     && chown -R appuser:appuser /workspace
 

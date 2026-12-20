@@ -3,7 +3,7 @@ FROM node:24-bookworm-slim@sha256:57701ab7c5e907b8a28c043c4ae5dad66156fc2016bc05
 FROM mcr.microsoft.com/dotnet/sdk:10.0@sha256:212fe4cb74627d5adf9817a4088906ae3edff1bd853bb27565d4b46731efe61e
 
 RUN apt-get update \
-    && apt-get install -y --no-install-recommends python3 python3-pip python3-venv \
+    && apt-get install -y --no-install-recommends libatomic1 python3 python3-pip python3-venv \
     && rm -rf /var/lib/apt/lists/*
 
 COPY --from=node-runtime /usr/local/bin/node /usr/local/bin/node
@@ -17,7 +17,7 @@ ENV NUGET_PACKAGES=/workspace/.nuget/packages \
     VIRTUAL_ENV=/opt/venv \
     PATH="/opt/venv/bin:${PATH}"
 
-RUN useradd -m -u 1000 appuser \
+RUN useradd -m -s /bin/bash appuser \
     && python3 -m venv /opt/venv \
     && mkdir -p /workspace/.nuget/packages \
     && chown -R appuser:appuser /workspace /opt/venv
