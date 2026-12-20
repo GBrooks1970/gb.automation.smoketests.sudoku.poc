@@ -34,10 +34,10 @@ from tests.screenplay.tasks import (
     InitialiseGrid,
     LoadPuzzleByIndex,
     LoadPuzzleByName,
+    LoadPuzzleFile,
     LoadPuzzlesByDifficulty,
     SetTargetCell,
     SetupGridState,
-    SimulateError,
     SolvePuzzle,
 )
 
@@ -557,39 +557,18 @@ def puzzles_file_exists(count: int) -> None:
 
 @given("a puzzle with an 8x9 grid in the JSON file")
 def puzzle_with_8x9_grid(actor: Actor) -> None:
-    actor.attempts_to(SimulateError.for_invalid_row_count(8))
+    actor.attempts_to(LoadPuzzleFile.with_invalid_row_count(8))
 
 
 @given(parsers.parse("a puzzle with a cell value of {value:d} in the JSON file"))
 def puzzle_with_invalid_cell(actor: Actor, value: int) -> None:
-    actor.attempts_to(SimulateError.for_invalid_cell_value(value))
+    actor.attempts_to(LoadPuzzleFile.with_invalid_cell_value(value))
 
 
 @given(parsers.parse('a puzzle with a JSON boolean cell value of "{value}"'))
-def puzzle_with_boolean_cell(actor: Actor, tmp_path, value: str) -> None:
+def puzzle_with_boolean_cell(actor: Actor, value: str) -> None:
     assert value in {"true", "false"}
-    grid = [[0 for _ in range(9)] for _ in range(9)]
-    grid[0][0] = value == "true"
-    file_path = tmp_path / "puzzles.json"
-    file_path.write_text(
-        json.dumps(
-            {
-                "puzzles": [
-                    {
-                        "name": "Boolean Cell Boundary",
-                        "difficulty": "invalid",
-                        "description": "A malformed puzzle containing a JSON boolean cell",
-                        "grid": grid,
-                    }
-                ]
-            }
-        ),
-        encoding="utf-8",
-    )
-
-    loader = LoadPuzzles.from_path(str(file_path))
-    actor.who_can(loader)
-    actor.remember(LAST_ERROR, loader.get_error())
+    actor.attempts_to(LoadPuzzleFile.with_boolean_cell_value(value == "true"))
 
 
 @given("puzzles are loaded from JSON")
@@ -599,12 +578,12 @@ def puzzles_loaded_from_json() -> None:
 
 @given("the puzzles.json file does not exist")
 def puzzles_file_missing(actor: Actor) -> None:
-    actor.who_can(LoadPuzzles.from_path("nonexistent_puzzles.json"))
+    actor.attempts_to(LoadPuzzleFile.from_missing_path("nonexistent_puzzles.json"))
 
 
 @when(parsers.parse('the PuzzleLoader is initialized with "{file_path}"'))
 def puzzle_loader_initialised_with(actor: Actor, file_path: str) -> None:
-    actor.who_can(LoadPuzzles.from_path(file_path))
+    actor.attempts_to(LoadPuzzleFile.from_path(file_path))
 
 
 @when("the PuzzleLoader attempts to load the file")
@@ -630,9 +609,8 @@ def requesting_puzzle_at_index(actor: Actor, index: int) -> None:
 
 @when("the PuzzleLoader is initialized")
 def puzzle_loader_initialised(actor: Actor) -> None:
-    loader_error = actor.ability_to(LoadPuzzles).get_error()
-    assert loader_error is not None, "Expected PuzzleLoader to have captured an error for nonexistent file"
-    actor.attempts_to(SimulateError.for_missing_file())
+    error = actor.answer(ErrorThrown.last())
+    assert error is not None, "Expected PuzzleLoader to have captured an error for nonexistent file"
 
 
 @then(parsers.parse("{count:d} puzzles should be successfully loaded"))
@@ -676,7 +654,13 @@ def puzzle_grid_valid(actor: Actor) -> None:
 @then(parsers.parse('only puzzles marked as "{difficulty}" should be returned'))
 def only_matching_puzzles(actor: Actor, difficulty: str) -> None:
     assert difficulty
-    assert actor.answer(MultipleSolvers.count()) > 0
+    count = actor.answer(MultipleSolvers.count())
+    difficulties = actor.answer(MultipleSolvers.difficulties())
+    assert count > 0, f"Expected at least one puzzle with difficulty {difficulty}"
+    assert len(difficulties) == count
+    assert all(actual.lower() == difficulty.lower() for actual in difficulties), (
+        f'Expected every returned puzzle difficulty to be "{difficulty}", got {difficulties}'
+    )
 
 
 @then("the result should be an array of matching puzzles")
@@ -789,7 +773,7 @@ def solution_valid(actor: Actor) -> None:
 
 @then("no cells should be filled")
 def no_cells_filled(actor: Actor) -> None:
-    assert actor.answer(GridCell.has_empty_cells())
+    assert actor.answer(GridCell.all_empty()), "Expected all cells to be empty"
 
 
 @then("no errors should occur")
@@ -801,7 +785,7 @@ def no_errors_occur(actor: Actor) -> None:
 @given(parsers.parse("a grid with {rows:d} rows instead of {expected:d}"))
 def grid_with_wrong_rows(actor: Actor, rows: int, expected: int) -> None:
     if rows != expected:
-        actor.attempts_to(SimulateError.for_invalid_row_count(rows))
+        actor.attempts_to(LoadPuzzleFile.with_invalid_row_count(rows))
 
 
 @given(parsers.parse("a grid where row {row_index:d} contains two {value:d}'s"))
@@ -819,9 +803,11 @@ def different_puzzles_loaded(actor: Actor, count: int) -> None:
     actor.attempts_to(SetupGridState.multiple_solvers(count))
 
 
-@when("attempting to create a SudokuSolver")
-def attempting_to_create_solver(actor: Actor) -> None:
-    assert actor.answer(ErrorThrown.last()) is not None, "Expected an error to have been recorded when creating solver"
+@when("attempting to load the puzzle via PuzzleLoader")
+def attempting_to_load_via_puzzle_loader(actor: Actor) -> None:
+    assert (
+        actor.answer(ErrorThrown.last()) is not None
+    ), "Expected an error to have been recorded when loading a puzzle with invalid dimensions"
 
 
 @when("the solver attempts to solve")

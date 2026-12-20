@@ -16,6 +16,11 @@ export const MultipleSolvers = {
       (actor) => UseSudokuSolver.as(actor).multipleSolvers.length
     ),
 
+  difficulties: () =>
+    Question.about('the difficulties of filtered puzzles', (actor) =>
+      UseSudokuSolver.as(actor).filteredPuzzles.map((puzzle) => puzzle.difficulty)
+    ),
+
   areIndependent: () =>
     Question.about('whether solver instances have independent grid references', (actor) => {
       const solvers = UseSudokuSolver.as(actor).multipleSolvers;

@@ -1,7 +1,10 @@
 from __future__ import annotations
 
 from copy import deepcopy
-from typing import Callable
+import json
+from pathlib import Path
+import tempfile
+from typing import Any, Callable
 
 from app_src.constants import BLOCK_SIZE, EMPTY_CELL, GRID_SIZE
 from tests.screenplay.abilities import LoadPuzzles, UseSudokuSolver
@@ -485,7 +488,9 @@ class LoadPuzzlesByDifficulty:
     def and_store(difficulty: str) -> Task:
         def action(actor: Actor) -> None:
             puzzles = actor.ability_to(LoadPuzzles).get_by_difficulty(difficulty)
-            actor.ability_to(UseSudokuSolver).set_multiple_solvers(
+            ability = actor.ability_to(UseSudokuSolver)
+            ability.set_filtered_puzzles(puzzles)
+            ability.set_multiple_solvers(
                 grid_fixtures.create_solvers_from_puzzles(len(puzzles), puzzles)
             )
 
@@ -529,29 +534,88 @@ class EnableAuditLogging:
         return Task(lambda actor: actor.ability_to(UseSudokuSolver).enable_audit())
 
 
-class SimulateError:
+class LoadPuzzleFile:
     @staticmethod
-    def for_invalid_row_count(rows: int) -> Task:
+    def _load_temporary_puzzle(actor: Actor, prefix: str, puzzle: dict[str, Any]) -> None:
+        with tempfile.TemporaryDirectory(prefix=prefix) as temp_dir:
+            file_path = Path(temp_dir) / "puzzles.json"
+            file_path.write_text(json.dumps({"puzzles": [puzzle]}), encoding="utf-8")
+            loader = LoadPuzzles.from_path(str(file_path))
+            actor.who_can(loader)
+            error = loader.get_error()
+            actor.ability_to(UseSudokuSolver).set_solver_error(error)
+            actor.remember(LAST_ERROR, error)
+
+    @staticmethod
+    def with_invalid_row_count(rows: int) -> Task:
         def action(actor: Actor) -> None:
-            error = ValueError('Puzzle "test" (index 0) must have exactly 9 rows')
+            grid = [[0 for _ in range(GRID_SIZE)] for _ in range(rows)]
+            LoadPuzzleFile._load_temporary_puzzle(
+                actor,
+                "sudoku-invalid-rows-",
+                {
+                    "name": "Invalid Dimensions",
+                    "difficulty": "invalid",
+                    "description": f"A malformed puzzle containing {rows} rows",
+                    "grid": grid,
+                },
+            )
+
+        return Task(action)
+
+    @staticmethod
+    def with_invalid_cell_value(value: int) -> Task:
+        def action(actor: Actor) -> None:
+            grid: list[list[Any]] = [[0 for _ in range(GRID_SIZE)] for _ in range(GRID_SIZE)]
+            grid[0][0] = value
+            LoadPuzzleFile._load_temporary_puzzle(
+                actor,
+                "sudoku-invalid-cell-",
+                {
+                    "name": "Invalid Cell Value",
+                    "difficulty": "invalid",
+                    "description": f"A malformed puzzle containing cell value {value}",
+                    "grid": grid,
+                },
+            )
+
+        return Task(action)
+
+    @staticmethod
+    def with_boolean_cell_value(boolean_value: bool) -> Task:
+        def action(actor: Actor) -> None:
+            grid: list[list[Any]] = [[0 for _ in range(GRID_SIZE)] for _ in range(GRID_SIZE)]
+            grid[0][0] = boolean_value
+            LoadPuzzleFile._load_temporary_puzzle(
+                actor,
+                "sudoku-boolean-cell-",
+                {
+                    "name": "Boolean Cell Boundary",
+                    "difficulty": "invalid",
+                    "description": "A malformed puzzle containing a JSON boolean cell",
+                    "grid": grid,
+                },
+            )
+
+        return Task(action)
+
+    @staticmethod
+    def from_missing_path(file_path: str) -> Task:
+        def action(actor: Actor) -> None:
+            loader = LoadPuzzles.from_path(file_path)
+            actor.who_can(loader)
+            error = loader.get_error()
             actor.ability_to(UseSudokuSolver).set_solver_error(error)
             actor.remember(LAST_ERROR, error)
 
         return Task(action)
 
     @staticmethod
-    def for_invalid_cell_value(value: int) -> Task:
+    def from_path(file_path: str) -> Task:
         def action(actor: Actor) -> None:
-            error = ValueError(f'Puzzle "Bad" has invalid value at [0][0]: {value}')
-            actor.ability_to(UseSudokuSolver).set_solver_error(error)
-            actor.remember(LAST_ERROR, error)
-
-        return Task(action)
-
-    @staticmethod
-    def for_missing_file() -> Task:
-        def action(actor: Actor) -> None:
-            error = actor.ability_to(LoadPuzzles).get_error() or FileNotFoundError("Puzzle file not found")
+            loader = LoadPuzzles.from_path(file_path)
+            actor.who_can(loader)
+            error = loader.get_error()
             actor.ability_to(UseSudokuSolver).set_solver_error(error)
             actor.remember(LAST_ERROR, error)
 

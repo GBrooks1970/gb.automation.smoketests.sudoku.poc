@@ -19,6 +19,12 @@ export class LoadPuzzles extends Ability {
 
   constructor(filePath: string) {
     super();
+    this.reload(filePath);
+  }
+
+  reload(filePath: string): void {
+    this.loader = null;
+    this.lastError = null;
     try {
       this.loader = new PuzzleLoader(path.resolve(filePath));
     } catch (e) {

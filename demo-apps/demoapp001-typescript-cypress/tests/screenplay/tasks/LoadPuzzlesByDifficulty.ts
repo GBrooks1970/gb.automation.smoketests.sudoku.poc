@@ -15,9 +15,9 @@ export const LoadPuzzlesByDifficulty = {
       `#actor loads all "${difficulty}" puzzles as independent solvers`,
       async (actor) => {
         const puzzles = LoadPuzzles.as(actor).getByDifficulty(difficulty);
-        UseSudokuSolver.as(actor).setMultipleSolvers(
-          createSolversFromPuzzles(puzzles.length, puzzles)
-        );
+        const ability = UseSudokuSolver.as(actor);
+        ability.setFilteredPuzzles(puzzles);
+        ability.setMultipleSolvers(createSolversFromPuzzles(puzzles.length, puzzles));
       }
     ),
 };

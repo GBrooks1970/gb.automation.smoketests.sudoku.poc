@@ -202,7 +202,9 @@ $mutations = @(
     @{ Id='no-errors-planted'; Scenario=$emptyGrid; Old='And no errors should occur'; New='And an error should be thrown' },
     @{ Id='naked-pair-candidates'; Scenario=$pairRow; Old='Given row 0 contains exactly two cells sharing candidate pair "2, 7"'; New='Given row 0 contains exactly two cells sharing candidate pair "3, 8"' },
     @{ Id='another-cell-candidates'; Scenario=$pairRow; Old='And another cell in row 0 has candidates "2, 7, 4"'; New='And another cell in row 0 has candidates "2, 7, 5"' },
-    @{ Id='xwing-rows-pattern'; Scenario=$xWingRow; Old='Given rows 1 and 4 have candidate 7 only in columns 1 and 5'; New='Given rows 2 and 5 have candidate 7 only in columns 1 and 5' }
+    @{ Id='xwing-rows-pattern'; Scenario=$xWingRow; Old='Given rows 1 and 4 have candidate 7 only in columns 1 and 5'; New='Given rows 2 and 5 have candidate 7 only in columns 1 and 5' },
+    @{ Id='puzzles-difficulty-mismatch'; Scenario=$difficulty; Old='Then only puzzles marked as "easy" should be returned'; New='Then only puzzles marked as "hard" should be returned' },
+    @{ Id='empty-grid-no-cells-filled'; Scenario=$emptyGrid; Old='Given an empty 9x9 grid with all zeros'; New="Given a grid where row 0 contains two 5's" }
 )
 if ($MutationIds.Count -gt 0) {
     foreach ($id in $MutationIds) { if ($id -notin $mutations.Id) { throw "Unknown mutation ID: $id" } }

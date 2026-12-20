@@ -68,8 +68,8 @@ Then('no constraint violations should exist in partially filled cells', async ()
 });
 
 Then('no cells should be filled', async () => {
-  const filled = await actorCalled(SOLVER_ACTOR).answer(GridCell.allFilled());
-  assert.ok(!filled, 'Expected all cells to be empty');
+  const allEmpty = await actorCalled(SOLVER_ACTOR).answer(GridCell.allEmpty());
+  assert.strictEqual(allEmpty, true, 'Expected all cells to be empty');
 });
 
 Then('no errors should occur', async () => {
