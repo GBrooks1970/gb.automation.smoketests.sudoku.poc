@@ -243,7 +243,7 @@ public sealed class SudokuSolver
                 .Select(kvp => kvp.Key)
                 .ToList();
 
-            var foundPairs = new List<((int Row, int Col) C1, (int Row, int Col) C2, HashSet<int> Candidates)>();
+            var foundPairs = new List<((int Row, int Col) C1, (int Row, int Col) C2, int D1, int D2)>();
             for (var i = 0; i < pairCells.Count; i++)
             {
                 var c1 = pairCells[i];
@@ -254,20 +254,31 @@ public sealed class SudokuSolver
                     var s2 = cellCandidates[c2];
                     if (s1.SetEquals(s2))
                     {
-                        foundPairs.Add((c1, c2, s1));
+                        var pairList = s1.OrderBy(x => x).ToList();
+                        foundPairs.Add((c1, c2, pairList[0], pairList[1]));
                     }
                 }
             }
 
-            foreach (var (c1, c2, pairSet) in foundPairs)
+            foreach (var (c1, c2, d1, d2) in foundPairs)
             {
-                var pairList = pairSet.OrderBy(x => x).ToList();
-                var d1 = pairList[0];
-                var d2 = pairList[1];
+                if (Grid[c1.Row][c1.Col] != Constants.EmptyCell ||
+                    Grid[c2.Row][c2.Col] != Constants.EmptyCell ||
+                    !cellCandidates.TryGetValue(c1, out var s1) ||
+                    !cellCandidates.TryGetValue(c2, out var s2) ||
+                    s1.Count != 2 ||
+                    s2.Count != 2 ||
+                    !s1.Contains(d1) ||
+                    !s1.Contains(d2) ||
+                    !s2.Contains(d1) ||
+                    !s2.Contains(d2))
+                {
+                    continue;
+                }
 
                 foreach (var cell in emptyCells)
                 {
-                    if (cell == c1 || cell == c2)
+                    if (cell == c1 || cell == c2 || Grid[cell.Row][cell.Col] != Constants.EmptyCell)
                     {
                         continue;
                     }
@@ -287,15 +298,24 @@ public sealed class SudokuSolver
                         eliminated = true;
                     }
 
-                    if (eliminated && cands.Count == 1 && Grid[cell.Row][cell.Col] == Constants.EmptyCell)
+                    if (eliminated && cands.Count == 1)
                     {
                         var val = cands.Single();
+                        if (!IsValidPlacement(cell.Row, cell.Col, val))
+                        {
+                            continue;
+                        }
                         changes.Add(new CellChange(
                             new CellPosition(cell.Row, cell.Col),
                             Constants.EmptyCell,
                             val,
                             $"Naked Pair [{d1},{d2}] in {unitDesc} eliminated candidates, leaving {val}"));
                         Grid[cell.Row][cell.Col] = val;
+                        cellCandidates.Remove(cell);
+                        foreach (var peerCands in cellCandidates.Values)
+                        {
+                            peerCands.Remove(val);
+                        }
                         changed = true;
                     }
                 }
@@ -356,23 +376,41 @@ public sealed class SudokuSolver
 
         void EliminateAndPlace(int r, int c, int digit, string patternDesc)
         {
+            if (Grid[r][c] != Constants.EmptyCell)
+            {
+                return;
+            }
             if (!cellCandidates.TryGetValue((r, c), out var cands) || !cands.Contains(digit))
             {
                 return;
             }
 
             cands.Remove(digit);
-            if (cands.Count == 1 && Grid[r][c] == Constants.EmptyCell)
+            if (cands.Count == 1)
             {
                 var val = cands.Single();
+                if (!IsValidPlacement(r, c, val))
+                {
+                    return;
+                }
                 changes.Add(new CellChange(
                     new CellPosition(r, c),
                     Constants.EmptyCell,
                     val,
                     $"X-Wing {patternDesc} eliminated {digit}, leaving {val}"));
                 Grid[r][c] = val;
+                InvalidatePeerCandidates(cellCandidates, r, c, val);
                 changed = true;
             }
+        }
+
+        bool HasActiveCorners(int r1, int r2, int c1, int c2, int digit)
+        {
+            (int R, int C)[] corners = [(r1, c1), (r1, c2), (r2, c1), (r2, c2)];
+            return corners.All(pos =>
+                Grid[pos.R][pos.C] == Constants.EmptyCell &&
+                cellCandidates.TryGetValue(pos, out var cands) &&
+                cands.Contains(digit));
         }
 
         for (var digit = 1; digit <= Constants.GridSize; digit++)
@@ -381,6 +419,10 @@ public sealed class SudokuSolver
             var rowCandidates = new Dictionary<int, List<int>>();
             for (var r = 0; r < Constants.GridSize; r++)
             {
+                if (IsInRow(digit, r))
+                {
+                    continue;
+                }
                 var cols = new List<int>();
                 for (var c = 0; c < Constants.GridSize; c++)
                 {
@@ -410,13 +452,29 @@ public sealed class SudokuSolver
                     {
                         var c1 = c1a;
                         var c2 = c2a;
+                        if (IsInRow(digit, r1) || IsInRow(digit, r2) || !HasActiveCorners(r1, r2, c1, c2, digit))
+                        {
+                            continue;
+                        }
                         for (var r = 0; r < Constants.GridSize; r++)
                         {
-                            if (r != r1 && r != r2 && Grid[r][c1] == Constants.EmptyCell)
+                            if (r == r1 || r == r2)
+                            {
+                                continue;
+                            }
+                            if (!HasActiveCorners(r1, r2, c1, c2, digit))
+                            {
+                                break;
+                            }
+                            if (Grid[r][c1] == Constants.EmptyCell)
                             {
                                 EliminateAndPlace(r, c1, digit, $"for digit {digit} in rows {r1},{r2} columns {c1},{c2}");
                             }
-                            if (r != r1 && r != r2 && Grid[r][c2] == Constants.EmptyCell)
+                            if (!HasActiveCorners(r1, r2, c1, c2, digit))
+                            {
+                                break;
+                            }
+                            if (Grid[r][c2] == Constants.EmptyCell)
                             {
                                 EliminateAndPlace(r, c2, digit, $"for digit {digit} in rows {r1},{r2} columns {c1},{c2}");
                             }
@@ -429,6 +487,10 @@ public sealed class SudokuSolver
             var colCandidates = new Dictionary<int, List<int>>();
             for (var c = 0; c < Constants.GridSize; c++)
             {
+                if (IsInColumn(digit, c))
+                {
+                    continue;
+                }
                 var rows = new List<int>();
                 for (var r = 0; r < Constants.GridSize; r++)
                 {
@@ -458,13 +520,29 @@ public sealed class SudokuSolver
                     {
                         var r1 = r1a;
                         var r2 = r2a;
+                        if (IsInColumn(digit, c1) || IsInColumn(digit, c2) || !HasActiveCorners(r1, r2, c1, c2, digit))
+                        {
+                            continue;
+                        }
                         for (var c = 0; c < Constants.GridSize; c++)
                         {
-                            if (c != c1 && c != c2 && Grid[r1][c] == Constants.EmptyCell)
+                            if (c == c1 || c == c2)
+                            {
+                                continue;
+                            }
+                            if (!HasActiveCorners(r1, r2, c1, c2, digit))
+                            {
+                                break;
+                            }
+                            if (Grid[r1][c] == Constants.EmptyCell)
                             {
                                 EliminateAndPlace(r1, c, digit, $"for digit {digit} in columns {c1},{c2} rows {r1},{r2}");
                             }
-                            if (c != c1 && c != c2 && Grid[r2][c] == Constants.EmptyCell)
+                            if (!HasActiveCorners(r1, r2, c1, c2, digit))
+                            {
+                                break;
+                            }
+                            if (Grid[r2][c] == Constants.EmptyCell)
                             {
                                 EliminateAndPlace(r2, c, digit, $"for digit {digit} in columns {c1},{c2} rows {r1},{r2}");
                             }
@@ -644,6 +722,41 @@ public sealed class SudokuSolver
 
         candidates.Remove(Constants.EmptyCell);
         return candidates;
+    }
+
+    private static void InvalidatePeerCandidates(
+        Dictionary<(int Row, int Col), HashSet<int>> cellCandidates,
+        int row,
+        int col,
+        int placedValue)
+    {
+        cellCandidates.Remove((row, col));
+        for (var c = 0; c < Constants.GridSize; c++)
+        {
+            if (cellCandidates.TryGetValue((row, c), out var peer))
+            {
+                peer.Remove(placedValue);
+            }
+        }
+        for (var r = 0; r < Constants.GridSize; r++)
+        {
+            if (cellCandidates.TryGetValue((r, col), out var peer))
+            {
+                peer.Remove(placedValue);
+            }
+        }
+        var startRow = row / Constants.BlockSize * Constants.BlockSize;
+        var startCol = col / Constants.BlockSize * Constants.BlockSize;
+        for (var r = startRow; r < startRow + Constants.BlockSize; r++)
+        {
+            for (var c = startCol; c < startCol + Constants.BlockSize; c++)
+            {
+                if (cellCandidates.TryGetValue((r, c), out var peer))
+                {
+                    peer.Remove(placedValue);
+                }
+            }
+        }
     }
 
     private static int FindMissingDigit(IEnumerable<int> values)

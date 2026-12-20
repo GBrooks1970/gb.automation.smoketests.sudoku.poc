@@ -265,7 +265,8 @@ export class SudokuSolver {
       const foundPairs: [
         { row: number; col: number },
         { row: number; col: number },
-        Set<number>,
+        number,
+        number,
       ][] = [];
       for (let i = 0; i < pairCells.length; i++) {
         const c1 = pairCells[i];
@@ -274,17 +275,34 @@ export class SudokuSolver {
           const c2 = pairCells[j];
           const s2 = cellCandidates.get(c2)!;
           if (setEquals(s1, s2)) {
-            foundPairs.push([c1, c2, s1]);
+            const [d1, d2] = Array.from(s1).sort((a, b) => a - b);
+            foundPairs.push([c1, c2, d1, d2]);
           }
         }
       }
 
-      for (const [c1, c2, pairSet] of foundPairs) {
-        const [d1, d2] = Array.from(pairSet);
+      for (const [c1, c2, d1, d2] of foundPairs) {
+        const s1 = cellCandidates.get(c1);
+        const s2 = cellCandidates.get(c2);
+        if (
+          this.grid[c1.row][c1.col] !== EMPTY_CELL ||
+          this.grid[c2.row][c2.col] !== EMPTY_CELL ||
+          !s1 ||
+          !s2 ||
+          s1.size !== 2 ||
+          s2.size !== 2 ||
+          !s1.has(d1) ||
+          !s1.has(d2) ||
+          !s2.has(d1) ||
+          !s2.has(d2)
+        ) {
+          continue;
+        }
         for (const cell of emptyCells) {
           if (
             (cell.row === c1.row && cell.col === c1.col) ||
-            (cell.row === c2.row && cell.col === c2.col)
+            (cell.row === c2.row && cell.col === c2.col) ||
+            this.grid[cell.row][cell.col] !== EMPTY_CELL
           ) {
             continue;
           }
@@ -301,8 +319,11 @@ export class SudokuSolver {
             eliminated = true;
           }
 
-          if (eliminated && cands.size === 1 && this.grid[cell.row][cell.col] === EMPTY_CELL) {
+          if (eliminated && cands.size === 1) {
             const val = Array.from(cands)[0];
+            if (!this.isValidPlacement(cell.row, cell.col, val)) {
+              continue;
+            }
             changes.push({
               cell: { row: cell.row, col: cell.col },
               oldValue: 0,
@@ -310,6 +331,10 @@ export class SudokuSolver {
               reason: `Naked Pair [${d1},${d2}] in ${unitDesc} eliminated candidates, leaving ${val}`,
             });
             this.grid[cell.row][cell.col] = val;
+            cellCandidates.delete(cell);
+            for (const peerCands of cellCandidates.values()) {
+              peerCands.delete(val);
+            }
             changed = true;
           }
         }
@@ -376,13 +401,17 @@ export class SudokuSolver {
     }
 
     const eliminateAndPlace = (r: number, c: number, digit: number, patternDesc: string): void => {
+      if (this.grid[r][c] !== EMPTY_CELL) return;
       const key = `${r},${c}`;
       const cands = cellCandidates.get(key);
       if (!cands || !cands.has(digit)) return;
 
       cands.delete(digit);
-      if (cands.size === 1 && this.grid[r][c] === EMPTY_CELL) {
+      if (cands.size === 1) {
         const val = Array.from(cands)[0];
+        if (!this.isValidPlacement(r, c, val)) {
+          return;
+        }
         changes.push({
           cell: { row: r, col: c },
           oldValue: 0,
@@ -390,14 +419,34 @@ export class SudokuSolver {
           reason: `X-Wing ${patternDesc} eliminated ${digit}, leaving ${val}`,
         });
         this.grid[r][c] = val;
+        this.invalidatePeerCandidates(cellCandidates, r, c, val);
         changed = true;
       }
+    };
+
+    const hasActiveCorners = (
+      r1: number,
+      r2: number,
+      c1: number,
+      c2: number,
+      digit: number
+    ): boolean => {
+      const corners: [number, number][] = [
+        [r1, c1],
+        [r1, c2],
+        [r2, c1],
+        [r2, c2],
+      ];
+      return corners.every(
+        ([r, c]) => this.grid[r][c] === EMPTY_CELL && cellCandidates.get(`${r},${c}`)?.has(digit)
+      );
     };
 
     for (let digit = 1; digit <= 9; digit++) {
       // 1. Row-based X-Wing
       const rowCandidates = new Map<number, number[]>();
       for (let r = 0; r < GRID_SIZE; r++) {
+        if (this.isInRow(digit, r)) continue;
         const cols: number[] = [];
         for (let c = 0; c < GRID_SIZE; c++) {
           if (this.grid[r][c] === EMPTY_CELL && cellCandidates.get(`${r},${c}`)?.has(digit)) {
@@ -419,8 +468,17 @@ export class SudokuSolver {
           if (c1a === c1b && c2a === c2b) {
             const c1 = c1a;
             const c2 = c2a;
+            if (
+              this.isInRow(digit, r1) ||
+              this.isInRow(digit, r2) ||
+              !hasActiveCorners(r1, r2, c1, c2, digit)
+            ) {
+              continue;
+            }
             for (let r = 0; r < GRID_SIZE; r++) {
-              if (r !== r1 && r !== r2 && this.grid[r][c1] === EMPTY_CELL) {
+              if (r === r1 || r === r2) continue;
+              if (!hasActiveCorners(r1, r2, c1, c2, digit)) break;
+              if (this.grid[r][c1] === EMPTY_CELL) {
                 eliminateAndPlace(
                   r,
                   c1,
@@ -428,7 +486,8 @@ export class SudokuSolver {
                   `for digit ${digit} in rows ${r1},${r2} columns ${c1},${c2}`
                 );
               }
-              if (r !== r1 && r !== r2 && this.grid[r][c2] === EMPTY_CELL) {
+              if (!hasActiveCorners(r1, r2, c1, c2, digit)) break;
+              if (this.grid[r][c2] === EMPTY_CELL) {
                 eliminateAndPlace(
                   r,
                   c2,
@@ -444,6 +503,7 @@ export class SudokuSolver {
       // 2. Column-based X-Wing
       const colCandidates = new Map<number, number[]>();
       for (let c = 0; c < GRID_SIZE; c++) {
+        if (this.isInCol(digit, c)) continue;
         const rows: number[] = [];
         for (let r = 0; r < GRID_SIZE; r++) {
           if (this.grid[r][c] === EMPTY_CELL && cellCandidates.get(`${r},${c}`)?.has(digit)) {
@@ -465,8 +525,17 @@ export class SudokuSolver {
           if (r1a === r1b && r2a === r2b) {
             const r1 = r1a;
             const r2 = r2a;
+            if (
+              this.isInCol(digit, c1) ||
+              this.isInCol(digit, c2) ||
+              !hasActiveCorners(r1, r2, c1, c2, digit)
+            ) {
+              continue;
+            }
             for (let c = 0; c < GRID_SIZE; c++) {
-              if (c !== c1 && c !== c2 && this.grid[r1][c] === EMPTY_CELL) {
+              if (c === c1 || c === c2) continue;
+              if (!hasActiveCorners(r1, r2, c1, c2, digit)) break;
+              if (this.grid[r1][c] === EMPTY_CELL) {
                 eliminateAndPlace(
                   r1,
                   c,
@@ -474,7 +543,8 @@ export class SudokuSolver {
                   `for digit ${digit} in columns ${c1},${c2} rows ${r1},${r2}`
                 );
               }
-              if (c !== c1 && c !== c2 && this.grid[r2][c] === EMPTY_CELL) {
+              if (!hasActiveCorners(r1, r2, c1, c2, digit)) break;
+              if (this.grid[r2][c] === EMPTY_CELL) {
                 eliminateAndPlace(
                   r2,
                   c,
@@ -624,6 +694,28 @@ export class SudokuSolver {
 
     candidates.delete(EMPTY_CELL);
     return candidates;
+  }
+
+  private invalidatePeerCandidates(
+    cellCandidates: Map<string, Set<number>>,
+    row: number,
+    col: number,
+    placedValue: number
+  ): void {
+    cellCandidates.delete(`${row},${col}`);
+    for (let c = 0; c < GRID_SIZE; c++) {
+      cellCandidates.get(`${row},${c}`)?.delete(placedValue);
+    }
+    for (let r = 0; r < GRID_SIZE; r++) {
+      cellCandidates.get(`${r},${col}`)?.delete(placedValue);
+    }
+    const startRow = Math.floor(row / BLOCK_SIZE) * BLOCK_SIZE;
+    const startCol = Math.floor(col / BLOCK_SIZE) * BLOCK_SIZE;
+    for (let r = startRow; r < startRow + BLOCK_SIZE; r++) {
+      for (let c = startCol; c < startCol + BLOCK_SIZE; c++) {
+        cellCandidates.get(`${r},${c}`)?.delete(placedValue);
+      }
+    }
   }
 
   private findMissingDigit(values: number[]): number {
