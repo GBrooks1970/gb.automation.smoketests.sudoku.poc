@@ -1,33 +1,36 @@
-# check-memory-key-parity.ps1
+﻿# check-memory-key-parity.ps1
 # Verifies Memory key parity for all active Stacks per RA Section 8.1.
-# Exit 0 = PASS (all keys satisfy: constant name == string value, and sets are identical across Stacks)
-# Exit 1 = FAIL (one or more NAME_VALUE_MISMATCH or SET_MISMATCH errors)
+# Exit 0 = PASS (all keys satisfy: constant name == string value, non-empty key sets, and sets are identical across Stacks)
+# Exit 1 = FAIL (one or more MISSING, EMPTY_KEY_SET, NAME_VALUE_MISMATCH, or SET_MISMATCH errors)
 #
 # Stack identifier mapping (DR-016):
 #   DEMOAPP001 -> DEMOAPP001_TYPESCRIPT_CYPRESS
 #   DEMOAPP002 -> DEMOAPP002_PYTHON_PYTEST
 #   DEMOAPP003 -> DEMOAPP003_CSHARP_SPECFLOW
 
-param()
+param(
+    [string]$RepositoryRoot = (Resolve-Path -LiteralPath "$PSScriptRoot\..").Path
+)
 
 $ErrorActionPreference = 'Stop'
+$RepositoryRoot = (Resolve-Path -LiteralPath $RepositoryRoot).Path
 
 # ── Configuration ────────────────────────────────────────────────────────────
 # Each Stack entry: Name (short identifier) + Path to memory-keys file
 $Stacks = @(
     @{
         Name    = 'DEMOAPP001'
-        Path    = "$PSScriptRoot\..\demo-apps\demoapp001-typescript-cypress\tests\screenplay\support\memory-keys.ts"
+        Path    = Join-Path $RepositoryRoot 'demo-apps/demoapp001-typescript-cypress/tests/screenplay/support/memory-keys.ts'
         Pattern = "(?m)^\s*export\s+const\s+(\w+)\s*=\s*'(\w+)'"
     }
     @{
         Name    = 'DEMOAPP002'
-        Path    = "$PSScriptRoot\..\demo-apps\demoapp002-python-pytest\tests\screenplay\support\memory_keys.py"
+        Path    = Join-Path $RepositoryRoot 'demo-apps/demoapp002-python-pytest/tests/screenplay/support/memory_keys.py'
         Pattern = "(?m)^\s*(\w+)\s*=\s*['""](\w+)['""]"
     }
     @{
         Name    = 'DEMOAPP003'
-        Path    = "$PSScriptRoot\..\demo-apps\demoapp003-csharp-specflow\tests\screenplay\support\MemoryKeys.cs"
+        Path    = Join-Path $RepositoryRoot 'demo-apps/demoapp003-csharp-specflow/tests/screenplay/support/MemoryKeys.cs'
         Pattern = "(?m)^\s*public\s+const\s+string\s+(\w+)\s*=\s*""(\w+)"""
     }
 )
@@ -36,7 +39,10 @@ $Stacks = @(
 
 function Get-MemoryKeys {
     param([string]$FilePath, [string]$Pattern)
-    $content = Get-Content $FilePath -Raw -Encoding UTF8
+    $content = Get-Content -LiteralPath $FilePath -Raw -Encoding UTF8
+    if ($null -eq $content) {
+        $content = ''
+    }
     $found   = [regex]::Matches($content, $Pattern)
     $keys    = [ordered]@{}
     foreach ($m in $found) {
@@ -59,7 +65,7 @@ foreach ($stack in $Stacks) {
     Write-Host "Stack: $($stack.Name)"
     Write-Host "File:  $($stack.Path)"
 
-    if (-not (Test-Path $stack.Path)) {
+    if (-not (Test-Path -LiteralPath $stack.Path -PathType Leaf)) {
         Write-Host "  ERROR: memory-keys file not found"
         $overallPass = $false
         continue
@@ -68,7 +74,9 @@ foreach ($stack in $Stacks) {
     $keys = Get-MemoryKeys -FilePath $stack.Path -Pattern $stack.Pattern
 
     if ($keys.Count -eq 0) {
-        Write-Host "  WARNING: no memory key constants found — check pattern or file content"
+        Write-Host "  FAIL  EMPTY_KEY_SET: no memory key constants found — check pattern or file content"
+        $overallPass = $false
+        continue
     }
 
     foreach ($name in $keys.Keys) {

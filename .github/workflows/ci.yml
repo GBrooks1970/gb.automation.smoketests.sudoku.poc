@@ -79,6 +79,14 @@ jobs:
         shell: pwsh
         run: ./.batch/check-ra-header-currency.ps1
 
+      - name: Documentation currency controls
+        shell: pwsh
+        run: ./.batch/test-documentation-currency.ps1
+
+      - name: P-15 verdict-script bad-input controls
+        shell: pwsh
+        run: ./.batch/test-p15-verdict-controls.ps1 -RequireNode
+
       - name: Memory key parity
         shell: pwsh
         run: ./.batch/check-memory-key-parity.ps1
@@ -216,6 +224,10 @@ jobs:
           $componentTrx = Get-ChildItem -Path "$evidenceRoot/coverage/raw" -Recurse -Filter 'component.trx' | Select-Object -First 1
           Copy-Item -LiteralPath $coverage.FullName -Destination "$evidenceRoot/coverage/coverage.cobertura.xml"
           Copy-Item -LiteralPath $componentTrx.FullName -Destination "$evidenceRoot/test-results/component.trx"
+
+      - name: Verify DEMOAPP003 coverage and P-15 verdict controls
+        shell: pwsh
+        run: ./.batch/test-p15-verdict-controls.ps1 -RequireDotnet
 
       - name: Then assertion mutation controls
         shell: pwsh

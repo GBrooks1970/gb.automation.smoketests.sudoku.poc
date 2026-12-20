@@ -141,6 +141,12 @@ $mutations = @(
     @{ Name = 'removed component test file'; File = $testSource; Mode = 'remove'; Diagnostic = 'execution inventory demoapp001-component' }
     @{ Name = 'added Python collection configuration'; File = 'demo-apps/demoapp002-python-pytest/tests/conftest.py'; Mode = 'add'; Diagnostic = 'execution inventory demoapp002-component' }
     @{ Name = 'added C# ancestor collection configuration'; File = 'demo-apps/demoapp003-csharp-specflow/tests/Directory.Build.props'; Mode = 'add'; Diagnostic = 'execution inventory demoapp003-component' }
+    @{ Name = 'empty root README (BACKLOG-106)'; File = 'README.md'; Mode = 'empty'; Diagnostic = 'public repository status' }
+    @{ Name = 'missing root README (BACKLOG-106)'; File = 'README.md'; Mode = 'remove'; Diagnostic = 'public repository status' }
+    @{ Name = 'empty decision-register.md (BACKLOG-106)'; File = 'decision-register.md'; Mode = 'empty'; Diagnostic = 'decision-register.md does not cite active' }
+    @{ Name = 'missing decision-register.md (BACKLOG-106)'; File = 'decision-register.md'; Mode = 'remove'; Diagnostic = 'decision-register.md - file not found' }
+    @{ Name = 'empty reference-architecture.md (BACKLOG-106)'; File = 'DOCS/reference-architecture.md'; Mode = 'empty'; Diagnostic = "could not find a '**Version:** <n>' header" }
+    @{ Name = 'missing reference-architecture.md (BACKLOG-106)'; File = 'DOCS/reference-architecture.md'; Mode = 'remove'; Diagnostic = 'reference architecture file not found' }
 )
 
 foreach ($mutation in $mutations) {
@@ -153,6 +159,8 @@ foreach ($mutation in $mutations) {
             [IO.File]::WriteAllText($target, '# isolated added-source control', [Text.UTF8Encoding]::new($false))
         } elseif ($mutation.Mode -eq 'remove') {
             Remove-Item -LiteralPath $target
+        } elseif ($mutation.Mode -eq 'empty') {
+            [IO.File]::WriteAllBytes($target, [byte[]]@())
         } else {
             $content = Get-Content -LiteralPath $target -Raw -Encoding UTF8
             if ($mutation.Mode -eq 'append') {

@@ -11,12 +11,13 @@
 # Exit code: 0 if all live copies match and negative controls pass; 1 otherwise.
 
 param(
-  [switch]$SkipNegativeControls
+  [switch]$SkipNegativeControls,
+  [string]$RepositoryRoot = (Split-Path -Parent $PSScriptRoot)
 )
 
 $ErrorActionPreference = 'Stop'
 
-$repoRoot = Split-Path -Parent $PSScriptRoot
+$repoRoot = (Resolve-Path -LiteralPath $RepositoryRoot).Path
 
 $stackPuzzles = [ordered]@{
   'demoapp001' = Join-Path $repoRoot 'demo-apps/demoapp001-typescript-cypress/puzzles.json'
@@ -53,9 +54,17 @@ function Test-PuzzlesCopiesParity {
 
   foreach ($key in $PuzzlesMap.Keys) {
     $path = $PuzzlesMap[$key]
-    if (-not (Test-Path -LiteralPath $path)) {
+    if (-not (Test-Path -LiteralPath $path -PathType Leaf)) {
       if (-not $Quiet) {
         Write-Host "  MISSING: $key puzzle fixture not found at $path"
+      }
+      $allExist = $false
+      continue
+    }
+
+    if ((Get-Item -LiteralPath $path).Length -eq 0) {
+      if (-not $Quiet) {
+        Write-Host "  EMPTY: $key puzzle fixture is 0 bytes at $path"
       }
       $allExist = $false
       continue

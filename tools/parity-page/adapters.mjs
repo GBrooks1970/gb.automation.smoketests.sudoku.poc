@@ -50,12 +50,19 @@ export function loadCucumberJson(path) {
  * so walking it would fail a healthy run (see the BACKLOG-075 implementation logs).
  */
 export function loadMessages(path) {
-  const messages = readFileSync(path, 'utf8').split('\n').filter((l) => l.trim()).map((l) => JSON.parse(l));
+  const raw = readFileSync(path, 'utf8');
+  const lines = raw.split('\n').filter((l) => l.trim());
+  if (!lines.length) throw new Error(`${path}: empty Cucumber Messages file`);
+  const messages = lines.map((l) => JSON.parse(l));
   if (!messages.some((m) => m.meta)) throw new Error(`${path}: no Cucumber Messages 'meta' message`);
   const pickles = messages.filter((m) => m.pickle).map((m) => m.pickle);
   const testCases = new Map(messages.filter((m) => m.testCase).map((m) => [m.testCase.pickleId, m.testCase]));
   const startedByCase = new Map(); // testCaseId -> last testCaseStarted id (a retry replaces the earlier attempt)
   for (const m of messages) if (m.testCaseStarted) startedByCase.set(m.testCaseStarted.testCaseId, m.testCaseStarted.id);
+  const caseFinishedByStarted = new Map();
+  for (const m of messages) {
+    if (m.testCaseFinished) caseFinishedByStarted.set(m.testCaseFinished.testCaseStartedId, m.testCaseFinished);
+  }
   const finished = new Map();
   for (const m of messages) {
     if (!m.testStepFinished) continue;
@@ -66,12 +73,34 @@ export function loadMessages(path) {
   return pickles.map((pickle) => {
     const testCase = testCases.get(pickle.id);
     const startedId = testCase && startedByCase.get(testCase.id);
+    const caseFinished = startedId ? caseFinishedByStarted.get(startedId) : null;
     const results = (startedId && finished.get(startedId)) || [];
+    const resultsByStepId = new Map();
+    for (const r of results) {
+      if (r.testStepId) resultsByStepId.set(r.testStepId, r);
+    }
+
+    const expectedTestSteps = testCase?.testSteps ?? [];
+    const coveredPickleStepIds = new Set(expectedTestSteps.map((s) => s.pickleStepId).filter(Boolean));
+    const allPickleStepsBound = (pickle.steps ?? []).every((s) => coveredPickleStepIds.has(s.id));
+
+    let status;
+    if (!testCase || !startedId || !caseFinished || caseFinished.willBeRetried || !expectedTestSteps.length || !allPickleStepsBound) {
+      status = 'UNKNOWN';
+    } else {
+      const stepStatuses = expectedTestSteps.map((step) => {
+        const res = resultsByStepId.get(step.id);
+        const s = res?.testStepResult?.status;
+        return typeof s === 'string' && Object.prototype.hasOwnProperty.call(RANK, s) ? s : 'UNKNOWN';
+      });
+      status = worst(stepStatuses);
+    }
+
     return {
       name: pickle.name,
       steps: pickle.steps.map((s) => ({ keyword: s.type ?? '', text: s.text })),
-      status: worst(results.map((r) => r.testStepResult.status)),
-      ms: results.reduce((n, r) => n + millis(r.testStepResult.duration), 0),
+      status,
+      ms: results.reduce((n, r) => n + millis(r.testStepResult?.duration), 0),
     };
   });
 }

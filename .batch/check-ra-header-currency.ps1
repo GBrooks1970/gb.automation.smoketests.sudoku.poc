@@ -1,4 +1,4 @@
-# check-ra-header-currency.ps1
+﻿# check-ra-header-currency.ps1
 #
 # Guards stable governance and live-documentation facts. Repository content is the source for
 # architecture/decision ranges, manifests are the source for supported runtimes/dependencies, the
@@ -41,6 +41,7 @@ function Test-RequiredClaim {
     }
 
     $content = Get-Content -LiteralPath $path -Raw -Encoding UTF8
+    if ($null -eq $content) { $content = '' }
     if ([regex]::IsMatch($content, $Pattern)) {
         Write-Host "  OK    $Name"
     } else {
@@ -218,6 +219,7 @@ function Test-ScopedClaims {
         return
     }
     $content = Get-Content -LiteralPath $path -Raw -Encoding UTF8
+    if ($null -eq $content) { $content = '' }
     $headingMatch = [regex]::Match($content, "(?m)^$Heading\s*$")
     $section = ''
     if ($headingMatch.Success) {
@@ -260,6 +262,7 @@ if (-not (Test-Path -LiteralPath $raPath)) {
 }
 
 $raContent = Get-Content -LiteralPath $raPath -Raw -Encoding UTF8
+if ($null -eq $raContent) { $raContent = '' }
 $raMatch = [regex]::Match($raContent, '(?m)^\*\*Version:\*\*\s*([\d.]+)\s*$')
 if (-not $raMatch.Success) {
     Write-Host "  FAIL  could not find a '**Version:** <n>' header in $raPath"
@@ -277,6 +280,7 @@ foreach ($target in $raTargets) {
     }
 
     $content = Get-Content -LiteralPath $target.Path -Raw -Encoding UTF8
+    if ($null -eq $content) { $content = '' }
     $headerMatch = [regex]::Match($content, '(?m)Governed by.{0,5}`(?:DOCS/)?reference-architecture\.md`\s*v([\d.]+)')
     if ($headerMatch.Success -and $headerMatch.Groups[1].Value -eq $activeVersion) {
         Write-Host "  OK    $($target.Name) cites v$activeVersion"
@@ -286,21 +290,31 @@ foreach ($target in $raTargets) {
     }
 }
 
-$decisionRegisterContent = Get-Content -LiteralPath $decisionRegisterPath -Raw -Encoding UTF8
-$nextIdMatch = [regex]::Match($decisionRegisterContent, '(?m)Next ID:\s*DR-(\d{3})')
-if (-not $nextIdMatch.Success) {
-    Write-Host "  FAIL  decision-register.md has no 'Next ID: DR-NNN' footer"
+if (-not (Test-Path -LiteralPath $decisionRegisterPath -PathType Leaf)) {
+    Write-Host "  FAIL  decision-register.md not found for Next ID check"
     $script:OverallPass = $false
 } else {
-    $latestAcceptedId = ([int]$nextIdMatch.Groups[1].Value - 1).ToString('000')
-    $claudeContent = Get-Content -LiteralPath $claudePath -Raw -Encoding UTF8
-    $rangeMatches = [regex]::Matches($claudeContent, 'DR-(\d{3})\s+through\s+DR-(\d{3})')
-    if ($rangeMatches.Count -eq 1 -and $rangeMatches[0].Groups[1].Value -eq '001' -and
-        $rangeMatches[0].Groups[2].Value -eq $latestAcceptedId) {
-        Write-Host "  OK    accepted range DR-001 through DR-$latestAcceptedId"
-    } else {
-        Write-Host "  FAIL  CLAUDE.md accepted range must be exactly DR-001 through DR-$latestAcceptedId"
+    $decisionRegisterContent = Get-Content -LiteralPath $decisionRegisterPath -Raw -Encoding UTF8
+    if ($null -eq $decisionRegisterContent) { $decisionRegisterContent = '' }
+    $nextIdMatch = [regex]::Match($decisionRegisterContent, '(?m)Next ID:\s*DR-(\d{3})')
+    if (-not $nextIdMatch.Success) {
+        Write-Host "  FAIL  decision-register.md has no 'Next ID: DR-NNN' footer"
         $script:OverallPass = $false
+    } elseif (-not (Test-Path -LiteralPath $claudePath -PathType Leaf)) {
+        Write-Host "  FAIL  CLAUDE.md not found for accepted DR range check"
+        $script:OverallPass = $false
+    } else {
+        $latestAcceptedId = ([int]$nextIdMatch.Groups[1].Value - 1).ToString('000')
+        $claudeContent = Get-Content -LiteralPath $claudePath -Raw -Encoding UTF8
+        if ($null -eq $claudeContent) { $claudeContent = '' }
+        $rangeMatches = [regex]::Matches($claudeContent, 'DR-(\d{3})\s+through\s+DR-(\d{3})')
+        if ($rangeMatches.Count -eq 1 -and $rangeMatches[0].Groups[1].Value -eq '001' -and
+            $rangeMatches[0].Groups[2].Value -eq $latestAcceptedId) {
+            Write-Host "  OK    accepted range DR-001 through DR-$latestAcceptedId"
+        } else {
+            Write-Host "  FAIL  CLAUDE.md accepted range must be exactly DR-001 through DR-$latestAcceptedId"
+            $script:OverallPass = $false
+        }
     }
 }
 

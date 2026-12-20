@@ -22,8 +22,8 @@ function slugFor(name) {
  * committed puzzles.json via PuzzleLoader): returns the puzzle index and one
  * VisualiseResult payload per puzzle, keyed by slug.
  */
-function precompute() {
-  const loader = new PuzzleLoader();
+function precompute(puzzlesPath) {
+  const loader = puzzlesPath ? new PuzzleLoader(puzzlesPath) : new PuzzleLoader();
   const service = new SudokuApiService(loader);
   const tracker = new SolveStepTracker(loader);
 

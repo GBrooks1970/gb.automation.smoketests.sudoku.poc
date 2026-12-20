@@ -15,12 +15,13 @@ param(
     "demo-apps/demoapp001-typescript-cypress/tests/features",
     "demo-apps/demoapp002-python-pytest/tests/features",
     "demo-apps/demoapp003-csharp-specflow/tests/features"
-  )
+  ),
+  [string]$RepositoryRoot = (Split-Path -Parent $PSScriptRoot)
 )
 
 $ErrorActionPreference = 'Stop'
 
-$repoRoot  = Split-Path -Parent $PSScriptRoot
+$repoRoot  = (Resolve-Path -LiteralPath $RepositoryRoot).Path
 $canonical = Join-Path $repoRoot $CanonicalRoot
 
 function ConvertTo-RepoRelativePath {
@@ -104,6 +105,11 @@ foreach ($stackRootEntry in $StackRoot) {
     }
 
     $canonicalSteps = @(Get-GherkinSteps -FilePath $canonicalFeature.FullName)
+    if ($canonicalSteps.Count -eq 0) {
+      Write-Host "  EMPTY: canonical feature file contains 0 Gherkin step lines"
+      $overallPass = $false
+      continue
+    }
     $stackSteps = @(Get-GherkinSteps -FilePath $stackFeature.FullName)
     $maxSteps = [Math]::Max($canonicalSteps.Count, $stackSteps.Count)
     $featurePass = $true
