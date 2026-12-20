@@ -218,9 +218,10 @@ function Invoke-Scenario([string]$Id, [hashtable]$Scenario, [bool]$ExpectedFailu
     $selected = @(if ($Scenario.ContainsKey('Items')) { $Scenario.Items } else { $Scenario })
     $expectedTests = $selected.Count
     if ($Stack -eq 'demoapp001') {
-        $command = 'npx'
+        $command = 'node'
         $namePattern = '^(' + (($selected | ForEach-Object { [regex]::Escape($_.Title) }) -join '|') + ')$'
-        $commandArgs = @('--no-install','cucumber-js','--config','tooling/cucumber.js','--name',$namePattern,'--format',"json:$resultPath")
+        $cucumberBin = Join-Path $workspaceRoot 'node_modules/@cucumber/cucumber/bin/cucumber.js'
+        $commandArgs = @($cucumberBin,'--config','tooling/cucumber.js','--name',$namePattern,'--format',"json:`"$resultPath`"")
     } elseif ($Stack -eq 'demoapp002') {
         $command = $PythonCommand
         $commandArgs = @('-m','pytest','tests/screenplay/step_definitions/test_basic_sudoku_solver_logic.py','-k',($selected.Python -join ' or '),"--junitxml=$resultPath")
