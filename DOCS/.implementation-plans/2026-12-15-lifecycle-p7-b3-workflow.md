@@ -1,16 +1,19 @@
 ---
 version: 1
 created: 2026-12-09T18:15Z
-updated: 2026-12-15T08:20Z
+updated: 2026-12-21T11:32Z
 local-edition-created: 2026-12-15T08:09Z
 project: gb.automation.smoketests.sudoku.poc
 type: implementation-plan
 item: LIFECYCLE-P7-B3
-status: in-progress
+status: implemented
 approved: "2026-12-10"
 approved-by: project owner
 merge-authority: owner
-delivered: in-progress
+delivered: "2026-12-21"
+delivered-by: Codex under owner authority
+pull-request: https://github.com/GBrooks1970/gb.automation.smoketests.sudoku.poc/pull/152
+merge-commit: 972a4cb5c522740c6eaee6de400086cbb0198bf2
 language: en-GB
 ---
 
@@ -166,3 +169,36 @@ The local index and template stayed in their existing directories.
     the merge decision. Repeat acceptance on the merged SHA, confirm both
     published pages and record any remaining limitations before marking
     delivery. Keep BACKLOG-103 to BACKLOG-106 and dependency reviews separate.
+
+### Integrated workflow verified on 21 December 2026
+
+The owner merged [PR #152](https://github.com/GBrooks1970/gb.automation.smoketests.sudoku.poc/pull/152)
+on 15 December at 14:29 UTC. The [reviewed revision](https://github.com/GBrooks1970/gb.automation.smoketests.sudoku.poc/actions/runs/49496565739)
+passed all five applicable jobs. Pages builds and deploys run outside PRs.
+The merged tree at `972a4cb` matched the reviewed tree at `dd76515`.
+
+  - **Standalone use.** A fresh export passed all 59 relative link checks,
+    the metadata and privacy checks, the three failure and recovery tests
+    and the authority rehearsal. Only the five reviewed documents changed.
+    The other 562 paths matched the scheduled audit revision.
+  - **[Main CI](https://github.com/GBrooks1970/gb.automation.smoketests.sudoku.poc/actions/runs/49563527555).**
+    All seven jobs passed. Each Stack detected all 28 assertion mutations.
+    Replaying the published evidence passed 6 TypeScript, 6 Python and 7 C#
+    file checks. Results matched the canonical feature across all three
+    Stacks with 55 scenarios and 309 steps each.
+  - **Audits.** All native reports returned zero and reproduced the
+    [scheduled findings](#scheduled-audit-evidence) under the committed policy.
+    The nine moderate npm entries represent five advisory IDs. No finding
+    blocked delivery and no exception was applied. These are the 15 December
+    reports. Dependency changes remain separate.
+  - **[Pages deployment](https://github.com/GBrooks1970/gb.automation.smoketests.sudoku.poc/actions/runs/49563527555/job/152613776723).**
+    Deployment `8570450473` succeeded on the merge SHA. All 12 public files
+    returned HTTP 200. The complete Pages archive was no longer available.
+    The [visualiser](https://gbrooks1970.github.io/gb.automation.smoketests.sudoku.poc/)
+    and its ten assets matched the unchanged local build and prior deployment
+    byte for byte. The [parity page](https://gbrooks1970.github.io/gb.automation.smoketests.sudoku.poc/parity/)
+    matched the retained main artefact and identified both the merge and run.
+
+The workflow is delivered. This record and external registration each
+require separate review. Preserve both plan entries when integrating the
+concurrent maintenance work in [PR #153](https://github.com/GBrooks1970/gb.automation.smoketests.sudoku.poc/pull/153).
