@@ -1,15 +1,18 @@
 ---
 version: 1
 created: 2026-12-15T20:24Z
-updated: 2026-12-20T21:45Z
+updated: 2026-12-21T16:33Z
 project: gb.automation.smoketests.sudoku.poc
 type: implementation-plan
 item: SUD-MAINT-02
-status: in-progress
+status: implemented
 approved: "2026-12-16"
 approved-by: Gary Brooks
 merge-authority: owner
-delivered: in-progress
+delivered: "2026-12-21"
+delivered-by: Antigravity under Gary Brooks authority
+pull-request: https://github.com/GBrooks1970/gb.automation.smoketests.sudoku.poc/pull/153
+merge-commit: 9a37126936213b4ce7f67030f9a5db0e4adc220d
 language: en-GB
 ---
 
@@ -322,4 +325,11 @@ Umbrella direction (`XPS-01 v1` + 2026-12-14 owner interview A5, Gary Brooks) au
 
 ## Outcome
 
-Approved on 2026-12-16 (`status: approved`, `approved-by: Gary Brooks`, `merge-authority: owner`). Approval record and backlog allocation committed first (`5b11168`), followed by `DR-053` (`653f2cd`) and isolated per-workstream commits for WS-1 (`27fe9b9`), WS-2 (`b42f35a`), WS-3 (`03317e7`), WS-4 (`380d9e0`), WS-5 (`ee276eb`), and WS-6 (`2026-12-20`). Native measurements refreshed (`117` TS / `12` OpenAPI / `34` Python / `32` C#), `0` advisories across npm/pip/NuGet, and delivery evidence recorded in [`2026-12-20_sud-maint-02-tranche-1-maintenance.md`](../.implementation-logs/2026-12-20_sud-maint-02-tranche-1-maintenance.md). `delivered` remains `in-progress` pending PR CI verification, owner merge decision, post-merge `main` CI/Pages verification, and post-merge Dependabot PR closure (`#123, #124, #125, #143, #145, #148` per `SD-4`).
+Approved on 2026-12-16 (`status: approved`, `approved-by: Gary Brooks`, `merge-authority: owner`). Approval record and backlog allocation committed first (`5b11168`), followed by `DR-053` (`653f2cd`) and isolated per-workstream commits for WS-1 (`27fe9b9`), WS-2 (`b42f35a`), WS-3 (`03317e7`), WS-4 (`380d9e0`), WS-5 (`ee276eb`), and WS-6 (`2026-12-20`). Native measurements refreshed (`117` TS / `12` OpenAPI / `34` Python / `32` C#), `0` advisories across npm/pip/NuGet, and delivery evidence recorded in [`2026-12-20_sud-maint-02-tranche-1-maintenance.md`](../.implementation-logs/2026-12-20_sud-maint-02-tranche-1-maintenance.md).
+
+### Post-merge verification (2026-12-21)
+
+  - **Merged PR:** [PR #153](https://github.com/GBrooks1970/gb.automation.smoketests.sudoku.poc/pull/153) merged to `main` by owner Gary Brooks at `9a37126936213b4ce7f67030f9a5db0e4adc220d` (`9a37126`).
+  - **Exact-merge `main` CI and Pages:** `CI` run [`50838171000`](https://github.com/GBrooks1970/gb.automation.smoketests.sudoku.poc/actions/runs/50838171000) passed (`success`); live `/parity/` evidence page `https://gbrooks1970.github.io/gb.automation.smoketests.sudoku.poc/parity/` returned HTTP `200`.
+  - **Dependabot closure (`SD-4`):** Closed superseded Dependabot PRs `#123`, `#124`, `#125`, `#145`, and `#148` (`#143` was already closed prior to merge). A newly opened Dependabot PR `#155` (`actions/upload-pages-artifact` `5.0.0 -> 5.0.1`) remains open untouched for separate owner review.
+  - **Remaining backlog state:** `BACKLOG-112` (`SUD-MAINT-03`, Risk 5 Layer-2 Screenplay thinness refactor) remains the sole `Open` backlog item (`1 Open`, `0 In Progress`, `134 Resolved`, `135 Total`). Paired portfolio handover `v10` written in `test-automation-portfolio/session-notes/`.
