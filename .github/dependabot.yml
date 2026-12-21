@@ -1,6 +1,9 @@
 # Dependabot configuration for GitHub Actions supply chain management.
 #
-# Language package managers (npm, pip, nuget) are deliberately omitted.
+# Language package managers (npm, pip, nuget) are deliberately omitted from
+# version-update schedules below. Note that GitHub repository-level Dependabot
+# security alerts/updates for npm may still open advisory PRs even though this
+# file configures version updates for github-actions only.
 # Dependencies for DEMOAPP001, DEMOAPP002, and DEMOAPP003 are strictly governed
 # by DR-039 and DR-048 locked restores (package-lock.json, requirements-test.lock,
 # packages.lock.json) and audited weekly via .github/workflows/dependency-audit.yml.

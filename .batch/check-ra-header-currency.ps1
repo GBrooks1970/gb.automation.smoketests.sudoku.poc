@@ -1,4 +1,4 @@
-# check-ra-header-currency.ps1
+﻿# check-ra-header-currency.ps1
 #
 # Guards stable governance and live-documentation facts. Repository content is the source for
 # architecture/decision ranges, manifests are the source for supported runtimes/dependencies, the
@@ -41,6 +41,7 @@ function Test-RequiredClaim {
     }
 
     $content = Get-Content -LiteralPath $path -Raw -Encoding UTF8
+    if ($null -eq $content) { $content = '' }
     if ([regex]::IsMatch($content, $Pattern)) {
         Write-Host "  OK    $Name"
     } else {
@@ -218,6 +219,7 @@ function Test-ScopedClaims {
         return
     }
     $content = Get-Content -LiteralPath $path -Raw -Encoding UTF8
+    if ($null -eq $content) { $content = '' }
     $headingMatch = [regex]::Match($content, "(?m)^$Heading\s*$")
     $section = ''
     if ($headingMatch.Success) {
@@ -260,6 +262,7 @@ if (-not (Test-Path -LiteralPath $raPath)) {
 }
 
 $raContent = Get-Content -LiteralPath $raPath -Raw -Encoding UTF8
+if ($null -eq $raContent) { $raContent = '' }
 $raMatch = [regex]::Match($raContent, '(?m)^\*\*Version:\*\*\s*([\d.]+)\s*$')
 if (-not $raMatch.Success) {
     Write-Host "  FAIL  could not find a '**Version:** <n>' header in $raPath"
@@ -277,6 +280,7 @@ foreach ($target in $raTargets) {
     }
 
     $content = Get-Content -LiteralPath $target.Path -Raw -Encoding UTF8
+    if ($null -eq $content) { $content = '' }
     $headerMatch = [regex]::Match($content, '(?m)Governed by.{0,5}`(?:DOCS/)?reference-architecture\.md`\s*v([\d.]+)')
     if ($headerMatch.Success -and $headerMatch.Groups[1].Value -eq $activeVersion) {
         Write-Host "  OK    $($target.Name) cites v$activeVersion"
@@ -286,21 +290,31 @@ foreach ($target in $raTargets) {
     }
 }
 
-$decisionRegisterContent = Get-Content -LiteralPath $decisionRegisterPath -Raw -Encoding UTF8
-$nextIdMatch = [regex]::Match($decisionRegisterContent, '(?m)Next ID:\s*DR-(\d{3})')
-if (-not $nextIdMatch.Success) {
-    Write-Host "  FAIL  decision-register.md has no 'Next ID: DR-NNN' footer"
+if (-not (Test-Path -LiteralPath $decisionRegisterPath -PathType Leaf)) {
+    Write-Host "  FAIL  decision-register.md not found for Next ID check"
     $script:OverallPass = $false
 } else {
-    $latestAcceptedId = ([int]$nextIdMatch.Groups[1].Value - 1).ToString('000')
-    $claudeContent = Get-Content -LiteralPath $claudePath -Raw -Encoding UTF8
-    $rangeMatches = [regex]::Matches($claudeContent, 'DR-(\d{3})\s+through\s+DR-(\d{3})')
-    if ($rangeMatches.Count -eq 1 -and $rangeMatches[0].Groups[1].Value -eq '001' -and
-        $rangeMatches[0].Groups[2].Value -eq $latestAcceptedId) {
-        Write-Host "  OK    accepted range DR-001 through DR-$latestAcceptedId"
-    } else {
-        Write-Host "  FAIL  CLAUDE.md accepted range must be exactly DR-001 through DR-$latestAcceptedId"
+    $decisionRegisterContent = Get-Content -LiteralPath $decisionRegisterPath -Raw -Encoding UTF8
+    if ($null -eq $decisionRegisterContent) { $decisionRegisterContent = '' }
+    $nextIdMatch = [regex]::Match($decisionRegisterContent, '(?m)Next ID:\s*DR-(\d{3})')
+    if (-not $nextIdMatch.Success) {
+        Write-Host "  FAIL  decision-register.md has no 'Next ID: DR-NNN' footer"
         $script:OverallPass = $false
+    } elseif (-not (Test-Path -LiteralPath $claudePath -PathType Leaf)) {
+        Write-Host "  FAIL  CLAUDE.md not found for accepted DR range check"
+        $script:OverallPass = $false
+    } else {
+        $latestAcceptedId = ([int]$nextIdMatch.Groups[1].Value - 1).ToString('000')
+        $claudeContent = Get-Content -LiteralPath $claudePath -Raw -Encoding UTF8
+        if ($null -eq $claudeContent) { $claudeContent = '' }
+        $rangeMatches = [regex]::Matches($claudeContent, 'DR-(\d{3})\s+through\s+DR-(\d{3})')
+        if ($rangeMatches.Count -eq 1 -and $rangeMatches[0].Groups[1].Value -eq '001' -and
+            $rangeMatches[0].Groups[2].Value -eq $latestAcceptedId) {
+            Write-Host "  OK    accepted range DR-001 through DR-$latestAcceptedId"
+        } else {
+            Write-Host "  FAIL  CLAUDE.md accepted range must be exactly DR-001 through DR-$latestAcceptedId"
+            $script:OverallPass = $false
+        }
     }
 }
 
@@ -338,12 +352,68 @@ $claims = @(
     @{ Name = 'implemented OpenAPI authority pointer'; File = 'DOCS/.design/rest-api-wrapper.md'; Pattern = [regex]::Escape('demo-apps/demoapp001-typescript-cypress/docs/openapi.yaml'); Expected = 'implemented OpenAPI path' }
     @{ Name = 'DOCS index historical REST status'; File = 'DOCS/README.md'; Pattern = 'Historical proposal; implemented authority is OpenAPI'; Expected = 'historical REST/OpenAPI authority status' }
     @{ Name = 'current BACKLOG-021 resolution'; File = 'DOCS/.planning/backlog.md'; Pattern = [regex]::Escape("migrated to .NET $dotnetMajor, Reqnroll"); Expected = 'current .NET/Reqnroll migration note' }
+    @{ Name = 'platform specification scenario count'; File = 'DOCS/.design/sudoku-solver-platform-specification.md'; Pattern = [regex]::Escape("currently $($counts.Scenarios) scenarios"); Expected = "currently $($counts.Scenarios) scenarios" }
 )
 
 Write-Host ""
 Write-Host 'Stable live-documentation claims'
 foreach ($claim in $claims) {
     Test-RequiredClaim $claim.Name $claim.File $claim.Pattern $claim.Expected
+}
+
+$platformSpecPath = Get-RepositoryPath 'DOCS/.design/sudoku-solver-platform-specification.md'
+if (-not (Test-Path -LiteralPath $platformSpecPath -PathType Leaf)) {
+    Write-Host '  FAIL  platform specification RA version - file not found: DOCS/.design/sudoku-solver-platform-specification.md'
+    $script:OverallPass = $false
+} else {
+    $platformSpecContent = Get-Content -LiteralPath $platformSpecPath -Raw -Encoding UTF8
+    if ($null -eq $platformSpecContent) { $platformSpecContent = '' }
+    $raVersionMatches = [regex]::Matches($platformSpecContent, '(?:reference-architecture\.md[`)]*\s*\(?(?:currently\s+)?|Reference Architecture\s*\()v([\d.]+)')
+    if ($raVersionMatches.Count -ge 1 -and (@($raVersionMatches | Where-Object { $_.Groups[1].Value -ne $activeVersion }).Count -eq 0)) {
+        Write-Host "  OK    platform specification RA version (v$activeVersion across $($raVersionMatches.Count) references)"
+    } else {
+        Write-Host "  FAIL  platform specification RA version - expected every RA citation in DOCS/.design/sudoku-solver-platform-specification.md to match v$activeVersion"
+        $script:OverallPass = $false
+    }
+}
+
+$backlogPath = Get-RepositoryPath 'DOCS/.planning/backlog.md'
+if (-not (Test-Path -LiteralPath $backlogPath -PathType Leaf)) {
+    Write-Host '  FAIL  backlog summary and sprint focus consistency - file not found: DOCS/.planning/backlog.md'
+    $script:OverallPass = $false
+} else {
+    $backlogContent = Get-Content -LiteralPath $backlogPath -Raw -Encoding UTF8
+    if ($null -eq $backlogContent) { $backlogContent = '' }
+    $openMatch = [regex]::Match($backlogContent, '(?m)^\|\s*Open\s*\|\s*(\d+)\s*\|\s*$')
+    $inProgMatch = [regex]::Match($backlogContent, '(?m)^\|\s*In Progress\s*\|\s*(\d+)\s*\|\s*$')
+    $resolvedMatch = [regex]::Match($backlogContent, '(?m)^\|\s*Resolved\s*\|\s*(\d+)\s*\|\s*$')
+    $totalMatch = [regex]::Match($backlogContent, '(?m)^\|\s*\*\*Total\*\*\s*\|\s*\*\*(\d+)\*\*\s*\|\s*$')
+    $focusMatch = [regex]::Match($backlogContent, '(?m)^\|\s*Current sprint focus\s*\|\s*(.+?)\s*\|\s*$')
+    if (-not ($openMatch.Success -and $inProgMatch.Success -and $resolvedMatch.Success -and $totalMatch.Success -and $focusMatch.Success)) {
+        Write-Host '  FAIL  backlog summary and sprint focus consistency - missing Summary count rows or Current sprint focus row'
+        $script:OverallPass = $false
+    } else {
+        $openCount = [int]$openMatch.Groups[1].Value
+        $inProgCount = [int]$inProgMatch.Groups[1].Value
+        $resolvedCount = [int]$resolvedMatch.Groups[1].Value
+        $totalCount = [int]$totalMatch.Groups[1].Value
+        $focusText = $focusMatch.Groups[1].Value
+        $focusOpenMatch = [regex]::Match($focusText, '(\d+)\s+Open\b')
+        $focusInProgMatch = [regex]::Match($focusText, '(\d+)\s+In Progress\b')
+        $focusResolvedMatch = [regex]::Match($focusText, '(\d+)\s+Resolved\b')
+        $focusTotalMatch = [regex]::Match($focusText, '(\d+)\s+Total\b')
+        $countsValid = (($openCount + $inProgCount + $resolvedCount) -eq $totalCount) -and
+            $focusOpenMatch.Success -and ([int]$focusOpenMatch.Groups[1].Value -eq $openCount) -and
+            $focusInProgMatch.Success -and ([int]$focusInProgMatch.Groups[1].Value -eq $inProgCount) -and
+            $focusResolvedMatch.Success -and ([int]$focusResolvedMatch.Groups[1].Value -eq $resolvedCount) -and
+            $focusTotalMatch.Success -and ([int]$focusTotalMatch.Groups[1].Value -eq $totalCount)
+        if ($countsValid) {
+            Write-Host "  OK    backlog summary and sprint focus consistency ($openCount Open, $inProgCount In Progress, $resolvedCount Resolved, $totalCount Total)"
+        } else {
+            Write-Host "  FAIL  backlog summary and sprint focus consistency - Summary ($openCount/$inProgCount/$resolvedCount/$totalCount) disagrees with Current sprint focus"
+            $script:OverallPass = $false
+        }
+    }
 }
 
 Write-Host ''

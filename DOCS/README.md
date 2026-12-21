@@ -1,6 +1,6 @@
 # DOCS — Documentation Index
 
-**Last Updated:** 2026-07-28
+**Last Updated:** 2026-12-20
 **Maintainer:** Project Lead / Development Team
 
 > This is the master index for project documentation. Active governed docs and canonical templates are
@@ -188,6 +188,7 @@ Chronological record of every development session.
 | [2026-05-20_analysis-folder-migration.md](.implementation-logs/2026-05-20_analysis-folder-migration.md) | 2026-05-20 | Analysis/report documents grouped under `DOCS/.analysis/` |
 | [2026-05-24_web-ui-visualisation-cleanup.md](.implementation-logs/2026-05-24_web-ui-visualisation-cleanup.md) | 2026-05-24 | Web UI visualisation cleanup |
 | [2026-05-28_backlog-to-todo-plan-implementation.md](.implementation-logs/2026-05-28_backlog-to-todo-plan-implementation.md) | 2026-05-28 | Backlog-to-todo plan implementation |
+| [2026-12-20_sud-maint-02-tranche-1-maintenance.md](.implementation-logs/2026-12-20_sud-maint-02-tranche-1-maintenance.md) | 2026-12-20 | `SUD-MAINT-02` Tranche 1 maintenance (WS-1 through WS-6; `BACKLOG-103`..`BACKLOG-111`, `DR-053`) |
 
 ---
 

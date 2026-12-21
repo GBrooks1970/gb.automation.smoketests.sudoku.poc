@@ -1,3 +1,4 @@
+using System.Text.Json;
 using DemoApp003.Specs.Screenplay.Abilities;
 using DemoApp003.Specs.Screenplay.Fixtures;
 using DemoApp003.Specs.Screenplay.Support;
@@ -419,7 +420,9 @@ public static class LoadPuzzlesByDifficulty
         new DelegateTask(actor =>
         {
             var puzzles = actor.AbilityTo<LoadPuzzles>().GetByDifficulty(difficulty);
-            actor.AbilityTo<UseSudokuSolver>().SetMultipleSolvers(GridFixtures.CreateSolversFromPuzzles(puzzles.Count, puzzles));
+            var ability = actor.AbilityTo<UseSudokuSolver>();
+            ability.SetFilteredPuzzles(puzzles);
+            ability.SetMultipleSolvers(GridFixtures.CreateSolversFromPuzzles(puzzles.Count, puzzles));
         });
 }
 
@@ -457,28 +460,98 @@ public static class EnableAuditLogging
         new DelegateTask(actor => actor.AbilityTo<UseSudokuSolver>().EnableAudit());
 }
 
-public static class SimulateError
+public static class LoadPuzzleFile
 {
-    public static ITask ForInvalidRowCount(int rows) =>
+    private static string ResolveDefaultFixturePath(string filePath) =>
+        string.Equals(filePath, "../puzzles.json", StringComparison.Ordinal)
+            ? "puzzles.json"
+            : filePath;
+
+    private static void LoadTemporaryPuzzle(Actor actor, string prefix, object puzzle)
+    {
+        var payload = JsonSerializer.Serialize(new { puzzles = new[] { puzzle } });
+        var tempDirectory = Path.Combine(Path.GetTempPath(), $"{prefix}{Guid.NewGuid():N}");
+        var filePath = Path.Combine(tempDirectory, "puzzles.json");
+
+        Directory.CreateDirectory(tempDirectory);
+        try
+        {
+            File.WriteAllText(filePath, payload);
+            var loader = LoadPuzzles.From(filePath);
+            actor.WhoCan(loader);
+            var error = loader.GetError();
+            actor.AbilityTo<UseSudokuSolver>().SetSolverError(error);
+            actor.Remember(MemoryKeys.LAST_ERROR, error);
+        }
+        finally
+        {
+            Directory.Delete(tempDirectory, recursive: true);
+        }
+    }
+
+    public static ITask WithInvalidRowCount(int rows) =>
         new DelegateTask(actor =>
         {
-            var error = new InvalidDataException("Puzzle \"test\" (index 0) must have exactly 9 rows");
+            var grid = Enumerable.Range(0, rows)
+                .Select(_ => new int[Constants.GridSize])
+                .ToArray();
+            LoadTemporaryPuzzle(actor, "sudoku-invalid-rows-", new
+            {
+                name = "Invalid Dimensions",
+                difficulty = "invalid",
+                description = $"A malformed puzzle containing {rows} rows",
+                grid,
+            });
+        });
+
+    public static ITask WithInvalidCellValue(int value) =>
+        new DelegateTask(actor =>
+        {
+            var grid = Enumerable.Range(0, Constants.GridSize)
+                .Select(_ => new int[Constants.GridSize])
+                .ToArray();
+            grid[0][0] = value;
+            LoadTemporaryPuzzle(actor, "sudoku-invalid-cell-", new
+            {
+                name = "Invalid Cell Value",
+                difficulty = "invalid",
+                description = $"A malformed puzzle containing cell value {value}",
+                grid,
+            });
+        });
+
+    public static ITask WithBooleanCellValue(bool booleanValue) =>
+        new DelegateTask(actor =>
+        {
+            var grid = Enumerable.Range(0, Constants.GridSize)
+                .Select(_ => Enumerable.Range(0, Constants.GridSize).Select(_ => (object)0).ToArray())
+                .ToArray();
+            grid[0][0] = booleanValue;
+            LoadTemporaryPuzzle(actor, "sudoku-boolean-cell-", new
+            {
+                name = "Boolean Cell Boundary",
+                difficulty = "invalid",
+                description = "A malformed puzzle containing a JSON boolean cell",
+                grid,
+            });
+        });
+
+    public static ITask FromMissingPath(string filePath) =>
+        new DelegateTask(actor =>
+        {
+            var loader = LoadPuzzles.From(filePath);
+            actor.WhoCan(loader);
+            var error = loader.GetError();
             actor.AbilityTo<UseSudokuSolver>().SetSolverError(error);
             actor.Remember(MemoryKeys.LAST_ERROR, error);
         });
 
-    public static ITask ForInvalidCellValue(int value) =>
+    public static ITask FromPath(string filePath) =>
         new DelegateTask(actor =>
         {
-            var error = new InvalidDataException($"Puzzle \"Bad\" has invalid value at [0][0]: {value}");
-            actor.AbilityTo<UseSudokuSolver>().SetSolverError(error);
-            actor.Remember(MemoryKeys.LAST_ERROR, error);
-        });
-
-    public static ITask ForMissingFile() =>
-        new DelegateTask(actor =>
-        {
-            var error = actor.AbilityTo<LoadPuzzles>().GetError() ?? new FileNotFoundException("Puzzle file not found");
+            var loader = LoadPuzzles.From(ResolveDefaultFixturePath(filePath));
+            actor.WhoCan(loader);
+            var error = loader.GetError();
             actor.AbilityTo<UseSudokuSolver>().SetSolverError(error);
             actor.Remember(MemoryKeys.LAST_ERROR, error);
         });

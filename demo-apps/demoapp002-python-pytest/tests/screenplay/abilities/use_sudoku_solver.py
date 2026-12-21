@@ -2,7 +2,7 @@ from __future__ import annotations
 
 from copy import deepcopy
 
-from app_src import AttemptEvent, SudokuOrchestrator, SudokuSolver
+from app_src import AttemptEvent, Puzzle, SudokuOrchestrator, SudokuSolver
 
 
 class UseSudokuSolver:
@@ -15,6 +15,7 @@ class UseSudokuSolver:
         self._grid_snapshot: list[list[int]] = []
         self._validation_result = ""
         self._multiple_solvers: list[SudokuSolver] = []
+        self._filtered_puzzles: list[Puzzle] = []
         self._solver_error: Exception | None = None
         self._audit_enabled = False
         self._last_audit_trail: dict | None = None
@@ -97,7 +98,10 @@ class UseSudokuSolver:
     def set_multiple_solvers(self, solvers: list[SudokuSolver]) -> None:
         self._multiple_solvers = solvers
 
-    def set_solver_error(self, error: Exception) -> None:
+    def set_filtered_puzzles(self, puzzles: list[Puzzle]) -> None:
+        self._filtered_puzzles = puzzles
+
+    def set_solver_error(self, error: Exception | None) -> None:
         self._solver_error = error
 
     @property
@@ -127,6 +131,10 @@ class UseSudokuSolver:
     @property
     def multiple_solvers(self) -> list[SudokuSolver]:
         return self._multiple_solvers
+
+    @property
+    def filtered_puzzles(self) -> list[Puzzle]:
+        return self._filtered_puzzles
 
     @property
     def solver_error(self) -> Exception | None:

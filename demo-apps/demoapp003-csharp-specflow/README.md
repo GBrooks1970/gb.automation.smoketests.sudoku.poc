@@ -39,8 +39,8 @@ dotnet run --project tooling/performance/DemoApp003.Performance.csproj --configu
 | `tooling/performance/` | Reporting-only benchmark runner |
 | `docs/` | Stack-level architecture, Screenplay, and QA documentation |
 
-Feature files are owned by `features-shared/`; only stack-local tags belong in `tests/features/`.
-The solution test command runs 55 Reqnroll tests plus 30 focused component tests (85 total). The
+Feature files are owned by `features-shared/`; Stack copies match byte-for-byte without Stack-local tags (DR-050).
+The solution test command runs 55 Reqnroll tests plus 32 focused component tests (87 total). The
 selected production scope must retain at least 80% line and 80% branch coverage under DR-038.
 CI emits separate component and Reqnroll TRX files plus the component Cobertura report and summary.
 It also runs the supported NuGet vulnerability command after locked restore; native output and

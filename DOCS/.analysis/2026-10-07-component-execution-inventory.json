@@ -11,20 +11,21 @@
     "2026-11-09 (BACKLOG-091 / TRIAGE-10): only the demoapp001-openapi suite was re-measured, after adding three generator request/response contract tests and 400 validation error code assertions (8 to 11 tests). The other three suites keep their measurements because their sources are unchanged; recordedOn stays the original date.",
     "2026-11-10 (BACKLOG-094 / TRIAGE-23): demoapp002-component pyproject.toml source hash refreshed after retiring unused stack-demoapp002 pytest marker (30 tests unchanged). The other three suites keep their measurements because their sources are unchanged; recordedOn stays the original date.",
     "2026-11-11 (BACKLOG-100 / TRIAGE-30): re-measured demoapp001-component (113 to 115 tests) and demoapp002-component (30 to 32 tests) after adding LoadPuzzles ability error-surfacing component contracts. Other suites remain unchanged; recordedOn stays the original date.",
-    "2026-11-11 (BACKLOG-101 / TRIAGE-31): only the demoapp001-openapi suite was re-measured, after adding malformed percent-escape 400 INVALID_URL_ENCODING and internal URIError 500 contract assertions (11 to 12 tests). The other three suites keep their measurements because their sources are unchanged; recordedOn stays the original date."
+    "2026-11-11 (BACKLOG-101 / TRIAGE-31): only the demoapp001-openapi suite was re-measured, after adding malformed percent-escape 400 INVALID_URL_ENCODING and internal URIError 500 contract assertions (11 to 12 tests). The other three suites keep their measurements because their sources are unchanged; recordedOn stays the original date.",
+    "2026-12-20 (SUD-MAINT-02 / BACKLOG-107, BACKLOG-111): re-measured all four native suites after adding phantom X-Wing and multi-pair nakedPairs regressions across all three Stacks (demoapp001-component 115 to 117, demoapp002-component 32 to 34, demoapp003-component 30 to 32) and refreshing demoapp001 package.json to Cucumber 13 / ESLint 10 (demoapp001-openapi 12 unchanged); recordedOn stays the original date."
   ],
   "suites": [
     {
       "id": "demoapp001-component",
-      "tests": 115,
-      "passed": 115,
+      "tests": 117,
+      "passed": 117,
       "failed": 0,
       "skipped": 0,
       "runtime": "Node 24.18.0 / npm 11.16.0",
-      "sourceSha": "26fd608f4af42479e367b1ae94e05aaaaabe5b27",
-      "startedUtc": "2026-11-11T07:57:46.6391510Z",
-      "commandDurationMs": 23264,
-      "runnerDurationMs": 22901.4642,
+      "sourceSha": "ee276eb6cc3138476a23876f4333fb2774062365",
+      "startedUtc": "2026-12-20T21:39:39.9763470Z",
+      "commandDurationMs": 21536,
+      "runnerDurationMs": 18366.901,
       "command": {
         "executable": "node",
         "arguments": [
@@ -52,7 +53,7 @@
       "sources": [
         {
           "path": "demo-apps/demoapp001-typescript-cypress/package.json",
-          "sha256": "10d12cf9ace9e1480fdb9177feb85e191703a0b56ea1b58dd1a71f5dbbcbe580"
+          "sha256": "56231dfae17adc9ff49b61f8cc857eba6c2f9d81b741752bce093b0105852235"
         },
         {
           "path": "demo-apps/demoapp001-typescript-cypress/tests/component/api-service.contract.test.ts",
@@ -100,7 +101,7 @@
         },
         {
           "path": "demo-apps/demoapp001-typescript-cypress/tests/component/solver-techniques.contract.test.ts",
-          "sha256": "4e7f3f31d0df13f1fefbaf79ebc5fa03fa9e50c34fd9f069e47313e80bf723c2"
+          "sha256": "72d0b2e8240cc68858e5b7d0b9afe001fdf6c04985588cba2e8c342a426d3dd4"
         },
         {
           "path": "demo-apps/demoapp001-typescript-cypress/tests/component/tutor-controller.contract.test.ts",
@@ -117,8 +118,8 @@
       ],
       "outputs": [
         {
-          "path": ".results/triage-30/20261111/ts-component.log",
-          "sha256": "bf7da33d95e2ce3cd7ec021ce98e26bde0ab1abbddc8bb5ea5c7f2a6632f1f6d"
+          "path": ".results/sud-maint-02/20261220/ts-component.log",
+          "sha256": "0882d3a1d81994993e03c68b8814c2ba89fdc53a66a88d12e2b68e93702e014d"
         }
       ]
     },
@@ -129,10 +130,10 @@
       "failed": 0,
       "skipped": 0,
       "runtime": "Node 24.18.0 / npm 11.16.0",
-      "sourceSha": "9be08bb009ca68a0f5564f9699dc43f77eeda857",
-      "startedUtc": "2026-11-11T08:15:44.5503847Z",
-      "commandDurationMs": 8502,
-      "runnerDurationMs": 3848,
+      "sourceSha": "ee276eb6cc3138476a23876f4333fb2774062365",
+      "startedUtc": "2026-12-20T21:40:01.5675451Z",
+      "commandDurationMs": 26699,
+      "runnerDurationMs": 17867.8156,
       "command": {
         "executable": "npm.cmd",
         "arguments": [
@@ -159,7 +160,7 @@
       "sources": [
         {
           "path": "demo-apps/demoapp001-typescript-cypress/package.json",
-          "sha256": "10d12cf9ace9e1480fdb9177feb85e191703a0b56ea1b58dd1a71f5dbbcbe580"
+          "sha256": "56231dfae17adc9ff49b61f8cc857eba6c2f9d81b741752bce093b0105852235"
         },
         {
           "path": "demo-apps/demoapp001-typescript-cypress/redocly.yaml",
@@ -176,29 +177,29 @@
       ],
       "outputs": [
         {
-          "path": ".results/triage-31/20261111/ts-openapi.log",
-          "sha256": "87aaba74aa3868d1f1352ff058dcb02cb3344283c7debd88dbf569eed6611098"
+          "path": ".results/sud-maint-02/20261220/ts-openapi.log",
+          "sha256": "1c9e696c42ec27484c147ff0e0d0781c396ef5ba6a1b1e8c3221ae2c5d88787e"
         }
       ]
     },
     {
       "id": "demoapp002-component",
-      "tests": 32,
-      "passed": 32,
+      "tests": 34,
+      "passed": 34,
       "failed": 0,
       "skipped": 0,
       "runtime": "Python 3.13.1",
-      "sourceSha": "26fd608f4af42479e367b1ae94e05aaaaabe5b27",
-      "startedUtc": "2026-11-11T07:58:11.0208040Z",
-      "commandDurationMs": 2440,
-      "runnerDurationMs": 830,
+      "sourceSha": "ee276eb6cc3138476a23876f4333fb2774062365",
+      "startedUtc": "2026-12-20T21:40:28.2986015Z",
+      "commandDurationMs": 6479,
+      "runnerDurationMs": 267,
       "command": {
         "executable": "$REPOSITORY_ROOT/demo-apps/demoapp002-python-pytest/.venv/Scripts/python.exe",
         "arguments": [
           "-m",
           "pytest",
           "tests/component",
-          "--junitxml=$REPOSITORY_ROOT/.results/triage-30/20261111/python-component.xml"
+          "--junitxml=$REPOSITORY_ROOT/.results/sud-maint-02/20261220/python-component.xml"
         ],
         "workingDirectory": "demo-apps/demoapp002-python-pytest"
       },
@@ -238,7 +239,7 @@
         },
         {
           "path": "demo-apps/demoapp002-python-pytest/tests/component/test_solver_techniques.py",
-          "sha256": "5c383320ce1115c5cb4e1fca85f9195b8843bfc46e6c86491165ee28fa2430ec"
+          "sha256": "15f90b3b9ab157b0315a605085a44a4ce2f5f860f78ea2d291b88febcdbadf2e"
         },
         {
           "path": "demo-apps/demoapp002-python-pytest/tests/component/test_validation_contract.py",
@@ -247,26 +248,26 @@
       ],
       "outputs": [
         {
-          "path": ".results/triage-30/20261111/py-component.log",
-          "sha256": "986f5ed420f35c9fd0291ef8516fa4fe0f5ae4710ad6f44d98dd3097f2f01952"
+          "path": ".results/sud-maint-02/20261220/py-component.log",
+          "sha256": "17bd1d6a27873b83d646beef40d68594d418e59bbad22f7a53e63f995c160fda"
         },
         {
-          "path": ".results/triage-30/20261111/python-component.xml",
-          "sha256": "68faa34c64d605f24a4cbb2e5c16584cfc4c22952c171beb6201cfb780fba883"
+          "path": ".results/sud-maint-02/20261220/python-component.xml",
+          "sha256": "ec4de33c13b00f502a6ff209bf982f51533054a7995f50c5cb6e5e77b93e7ba8"
         }
       ]
     },
     {
       "id": "demoapp003-component",
-      "tests": 30,
-      "passed": 30,
+      "tests": 32,
+      "passed": 32,
       "failed": 0,
       "skipped": 0,
-      "runtime": ".NET SDK 10.0.403",
-      "sourceSha": "029fb43508ef690d9aeeac2f00808adc6a931735",
-      "startedUtc": "2026-11-08T01:50:32.8517399Z",
-      "commandDurationMs": 5289,
-      "runnerDurationMs": 271,
+      "runtime": ".NET SDK 10.0.405",
+      "sourceSha": "ee276eb6cc3138476a23876f4333fb2774062365",
+      "startedUtc": "2026-12-20T21:40:34.8662200Z",
+      "commandDurationMs": 18839,
+      "runnerDurationMs": 4011,
       "command": {
         "executable": "dotnet",
         "arguments": [
@@ -276,7 +277,7 @@
           "--logger",
           "trx;LogFileName=component.trx",
           "--results-directory",
-          "$REPOSITORY_ROOT/.results/triage-18/20261108/csharp"
+          "$REPOSITORY_ROOT/.results/sud-maint-02/20261220/csharp"
         ],
         "workingDirectory": "demo-apps/demoapp003-csharp-specflow"
       },
@@ -319,7 +320,7 @@
         },
         {
           "path": "demo-apps/demoapp003-csharp-specflow/tests/component/SolverTechniqueContractTests.cs",
-          "sha256": "b2a8508ea90a73924a7246e41f694d9508abe8196507bfb9f9e07ccf2a48c50e"
+          "sha256": "d87e0648cd9940b0220b8ab1b2086c84a842f5510bcecb472805487e26289229"
         },
         {
           "path": "demo-apps/demoapp003-csharp-specflow/tests/component/SudokuValidationContractTests.cs",
@@ -328,12 +329,12 @@
       ],
       "outputs": [
         {
-          "path": ".results/triage-18/20261108/cs-component.log",
-          "sha256": "18b901a207242f7183db02b636ae5a0d6b6f6975edbfde370407a5bca7549fea"
+          "path": ".results/sud-maint-02/20261220/cs-component.log",
+          "sha256": "8311fb3eb95e39d138f0c91f48997637aa70e6e68912a48a10e4a7a90b236b5c"
         },
         {
-          "path": ".results/triage-18/20261108/csharp/component.trx",
-          "sha256": "ca84d5c22be02abf65d83a8b3e4d9da0440a6339b970d328bafdbd730e5c4050"
+          "path": ".results/sud-maint-02/20261220/csharp/component.trx",
+          "sha256": "c7a052d3879633585799fe01970b9c144c7d85d237fa18932463fbd71ebb78b4"
         }
       ]
     }

@@ -1,6 +1,7 @@
 import { Ability } from '@serenity-js/core';
 import { SudokuSolver } from '../../../app_src/SudokuSolver';
 import { SudokuOrchestrator } from '../../../app_src/SudokuOrchestrator';
+import { Puzzle } from '../../../app_src/PuzzleLoader';
 import { AuditTrail } from '../../../app_src/audit/AuditTypes';
 import { AttemptEvent } from '../../../app_src/orchestration/AttemptTypes';
 
@@ -24,6 +25,7 @@ export class UseSudokuSolver extends Ability {
   private _gridSnapshot: number[][] = [];
   private _validationResult: string = '';
   private _multipleSolvers: SudokuSolver[] = [];
+  private _filteredPuzzles: Puzzle[] = [];
   private _solverError: Error | null = null;
   private _auditEnabled: boolean = false;
   private _lastAuditTrail: AuditTrail | undefined = undefined;
@@ -152,7 +154,11 @@ export class UseSudokuSolver extends Ability {
     this._multipleSolvers = solvers;
   }
 
-  setSolverError(error: Error): void {
+  setFilteredPuzzles(puzzles: Puzzle[]): void {
+    this._filteredPuzzles = puzzles;
+  }
+
+  setSolverError(error: Error | null): void {
     this._solverError = error;
   }
 
@@ -180,6 +186,9 @@ export class UseSudokuSolver extends Ability {
   }
   get multipleSolvers(): SudokuSolver[] {
     return this._multipleSolvers;
+  }
+  get filteredPuzzles(): Puzzle[] {
+    return this._filteredPuzzles;
   }
   get solverError(): Error | null {
     return this._solverError;

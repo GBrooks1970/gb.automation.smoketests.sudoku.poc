@@ -156,3 +156,68 @@ test('a Cucumber Messages file without meta is rejected', () => {
     assert.throws(() => loadMessages(path), /no Cucumber Messages 'meta'/);
   } finally { rmSync(dir, { recursive: true, force: true }); }
 });
+
+test('truncated C# NDJSON missing one testStepFinished record fails the gate (S-04)', () => {
+  const r = edit('cs', (s) => {
+    let removed = false;
+    return s.split('\n').filter((l) => {
+      if (!l) return false;
+      const m = JSON.parse(l);
+      if (!removed && m.testStepFinished) { removed = true; return false; }
+      return true;
+    }).join('\n');
+  });
+  assert.equal(r.ok, false);
+  assert.ok(fails(r, 'C#: 1 execution(s) not passed'), r.lines.join('\n'));
+  assert.ok(fails(r, 'is UNKNOWN'), r.lines.join('\n'));
+});
+
+test('hook-only C# NDJSON with zero pickle-step testStepFinished records fails the gate (S-04)', () => {
+  const r = edit('cs', (s) => {
+    const all = s.split('\n').filter(Boolean).map((l) => JSON.parse(l));
+    const pickleStepTestStepIds = new Set(
+      all.filter((m) => m.testCase).flatMap((m) => m.testCase.testSteps.filter((st) => st.pickleStepId).map((st) => st.id))
+    );
+    assert.ok(pickleStepTestStepIds.size > 0);
+    return all
+      .filter((m) => !(m.testStepFinished && pickleStepTestStepIds.has(m.testStepFinished.testStepId)))
+      .map((m) => JSON.stringify(m))
+      .join('\n');
+  });
+  assert.equal(r.ok, false);
+  assert.ok(fails(r, `C#: ${expected.executions} execution(s) not passed`), r.lines.join('\n'));
+  assert.ok(fails(r, 'is UNKNOWN'), r.lines.join('\n'));
+});
+
+test('C# NDJSON missing testCaseFinished fails the gate (S-04)', () => {
+  const r = edit('cs', (s) => {
+    let removed = false;
+    return s.split('\n').filter((l) => {
+      if (!l) return false;
+      const m = JSON.parse(l);
+      if (!removed && m.testCaseFinished) { removed = true; return false; }
+      return true;
+    }).join('\n');
+  });
+  assert.equal(r.ok, false);
+  assert.ok(fails(r, 'C#: 1 execution(s) not passed'), r.lines.join('\n'));
+  assert.ok(fails(r, 'is UNKNOWN'), r.lines.join('\n'));
+});
+
+test('empty and malformed result files fail closed across all three Stacks (BACKLOG-105)', () => {
+  for (const id of ['ts', 'py', 'cs']) {
+    const emptyRes = edit(id, () => '');
+    assert.equal(emptyRes.ok, false, `${id} empty file must fail`);
+    assert.ok(fails(emptyRes, 'cannot read'), emptyRes.lines.join('\n'));
+
+    const malformedRes = edit(id, () => '{not valid json');
+    assert.equal(malformedRes.ok, false, `${id} malformed file must fail`);
+    assert.ok(fails(malformedRes, 'cannot read'), malformedRes.lines.join('\n'));
+  }
+});
+
+test('an empty feature expanding to zero executions fails closed even when all Stacks have zero rows (BACKLOG-105)', () => {
+  const r = gate({ ts: [], py: [], cs: [] }, { executions: 0, steps: 0, rows: [] }, []);
+  assert.equal(r.ok, false);
+  assert.ok(fails(r, 'feature expanded to 0 executions'), r.lines.join('\n'));
+});

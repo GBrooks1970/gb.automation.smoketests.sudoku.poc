@@ -30,7 +30,7 @@
     "openapi:lint": "redocly lint --config redocly.yaml docs/openapi.yaml",
     "test:openapi": "node --test -r ts-node/register tests/api/openapi.contract.test.ts",
     "verify:openapi": "npm run openapi:lint && npm run test:openapi",
-    "verify": "npm run build && npm run lint && npm run format:check && npm run test:api && npm run verify:openapi && npm test",
+    "verify": "npm run build && npm run lint && npm run format:check && npm run test:api && npm run verify:openapi && npm run test:coverage && npm test",
     "benchmark": "ts-node tooling/performance/benchmark.ts"
   },
   "keywords": [
@@ -41,8 +41,7 @@
   "author": "",
   "license": "ISC",
   "devDependencies": {
-    "@cucumber/cucumber": "^12.8.3",
-    "@cucumber/pretty-formatter": "^3.3.0",
+    "@cucumber/cucumber": "^13.3.0",
     "@redocly/cli": "2.41.0",
     "@serenity-js/assertions": "^3.43.2",
     "@serenity-js/core": "^3.43.2",
@@ -51,10 +50,10 @@
     "@types/express": "^5.0.6",
     "@types/node": "^24.13.0",
     "@types/supertest": "^7.2.0",
-    "@typescript-eslint/eslint-plugin": "^8.59.3",
-    "@typescript-eslint/parser": "^8.59.3",
+    "@typescript-eslint/eslint-plugin": "^8.75.0",
+    "@typescript-eslint/parser": "^8.75.0",
     "ajv-formats": "3.0.1",
-    "eslint": "^10.3.0",
+    "eslint": "^10.16.0",
     "eslint-config-prettier": "^10.1.8",
     "openapi-backend": "5.19.0",
     "prettier": "^3.8.3",
@@ -67,6 +66,7 @@
   },
   "overrides": {
     "brace-expansion": "^5.0.9",
-    "js-yaml": "^4.3.2"
+    "js-yaml": "^4.3.2",
+    "semver": "^7.8.6"
   }
 }

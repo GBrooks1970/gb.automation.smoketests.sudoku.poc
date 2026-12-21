@@ -188,7 +188,7 @@ class SudokuSolver:
             cell_candidates = {(r, c): self._get_cell_candidates(r, c) for r, c in empty_cells}
             pair_cells = [(r, c) for (r, c), cands in cell_candidates.items() if len(cands) == 2]
 
-            found_pairs = []
+            found_pairs: list[tuple[tuple[int, int], tuple[int, int], int, int]] = []
             for i in range(len(pair_cells)):
                 c1 = pair_cells[i]
                 s1 = cell_candidates[c1]
@@ -196,12 +196,31 @@ class SudokuSolver:
                     c2 = pair_cells[j]
                     s2 = cell_candidates[c2]
                     if s1 == s2:
-                        found_pairs.append((c1, c2, s1))
+                        d1, d2 = sorted(s1)
+                        found_pairs.append((c1, c2, d1, d2))
 
-            for (r1, c1), (r2, c2), pair_set in found_pairs:
-                d1, d2 = sorted(pair_set)
+            for (r1, c1), (r2, c2), d1, d2 in found_pairs:
+                s1 = cell_candidates.get((r1, c1))
+                s2 = cell_candidates.get((r2, c2))
+                if (
+                    self.grid[r1][c1] != EMPTY_CELL
+                    or self.grid[r2][c2] != EMPTY_CELL
+                    or not s1
+                    or not s2
+                    or len(s1) != 2
+                    or len(s2) != 2
+                    or d1 not in s1
+                    or d2 not in s1
+                    or d1 not in s2
+                    or d2 not in s2
+                ):
+                    continue
                 for r, c in empty_cells:
-                    if (r == r1 and c == c1) or (r == r2 and c == c2):
+                    if (
+                        (r == r1 and c == c1)
+                        or (r == r2 and c == c2)
+                        or self.grid[r][c] != EMPTY_CELL
+                    ):
                         continue
                     cands = cell_candidates.get((r, c))
                     if not cands:
@@ -215,8 +234,10 @@ class SudokuSolver:
                         cands.remove(d2)
                         eliminated = True
 
-                    if eliminated and len(cands) == 1 and self.grid[r][c] == EMPTY_CELL:
+                    if eliminated and len(cands) == 1:
                         val = next(iter(cands))
+                        if not self.is_valid_placement(r, c, val):
+                            continue
                         changes.append({
                             "cell": {"row": r, "col": c},
                             "oldValue": EMPTY_CELL,
@@ -224,6 +245,9 @@ class SudokuSolver:
                             "reason": f"Naked Pair [{d1},{d2}] in {unit_desc} eliminated candidates, leaving {val}",
                         })
                         self.grid[r][c] = val
+                        cell_candidates.pop((r, c), None)
+                        for peer_cands in cell_candidates.values():
+                            peer_cands.discard(val)
                         changed = True
 
         for row in range(GRID_SIZE):
@@ -266,13 +290,17 @@ class SudokuSolver:
 
         def eliminate_and_place(r: int, c: int, digit: int, pattern_desc: str) -> None:
             nonlocal changed
+            if self.grid[r][c] != EMPTY_CELL:
+                return
             cands = cell_candidates.get((r, c))
             if not cands or digit not in cands:
                 return
 
             cands.remove(digit)
-            if len(cands) == 1 and self.grid[r][c] == EMPTY_CELL:
+            if len(cands) == 1:
                 val = next(iter(cands))
+                if not self.is_valid_placement(r, c, val):
+                    return
                 changes.append({
                     "cell": {"row": r, "col": c},
                     "oldValue": EMPTY_CELL,
@@ -280,12 +308,21 @@ class SudokuSolver:
                     "reason": f"X-Wing {pattern_desc} eliminated {digit}, leaving {val}",
                 })
                 self.grid[r][c] = val
+                self._invalidate_peer_candidates(cell_candidates, r, c, val)
                 changed = True
+
+        def has_active_corners(r1: int, r2: int, c1: int, c2: int, digit: int) -> bool:
+            return all(
+                self.grid[r][c] == EMPTY_CELL and digit in cell_candidates.get((r, c), set())
+                for r, c in ((r1, c1), (r1, c2), (r2, c1), (r2, c2))
+            )
 
         for digit in range(1, GRID_SIZE + 1):
             # 1. Row-based X-Wing
             row_candidates: dict[int, list[int]] = {}
             for r in range(GRID_SIZE):
+                if self._is_in_row(digit, r):
+                    continue
                 cols = [
                     c
                     for c in range(GRID_SIZE)
@@ -303,15 +340,27 @@ class SudokuSolver:
                     c1b, c2b = row_candidates[r2]
                     if c1a == c1b and c2a == c2b:
                         c1, c2 = c1a, c2a
+                        if (
+                            self._is_in_row(digit, r1)
+                            or self._is_in_row(digit, r2)
+                            or not has_active_corners(r1, r2, c1, c2, digit)
+                        ):
+                            continue
                         for r in range(GRID_SIZE):
-                            if r != r1 and r != r2 and self.grid[r][c1] == EMPTY_CELL:
+                            if r == r1 or r == r2:
+                                continue
+                            if not has_active_corners(r1, r2, c1, c2, digit):
+                                break
+                            if self.grid[r][c1] == EMPTY_CELL:
                                 eliminate_and_place(
                                     r,
                                     c1,
                                     digit,
                                     f"for digit {digit} in rows {r1},{r2} columns {c1},{c2}",
                                 )
-                            if r != r1 and r != r2 and self.grid[r][c2] == EMPTY_CELL:
+                            if not has_active_corners(r1, r2, c1, c2, digit):
+                                break
+                            if self.grid[r][c2] == EMPTY_CELL:
                                 eliminate_and_place(
                                     r,
                                     c2,
@@ -322,6 +371,8 @@ class SudokuSolver:
             # 2. Column-based X-Wing
             col_candidates: dict[int, list[int]] = {}
             for c in range(GRID_SIZE):
+                if self._is_in_col(digit, c):
+                    continue
                 rows = [
                     r
                     for r in range(GRID_SIZE)
@@ -339,15 +390,27 @@ class SudokuSolver:
                     r1b, r2b = col_candidates[c2]
                     if r1a == r1b and r2a == r2b:
                         r1, r2 = r1a, r2a
+                        if (
+                            self._is_in_col(digit, c1)
+                            or self._is_in_col(digit, c2)
+                            or not has_active_corners(r1, r2, c1, c2, digit)
+                        ):
+                            continue
                         for c in range(GRID_SIZE):
-                            if c != c1 and c != c2 and self.grid[r1][c] == EMPTY_CELL:
+                            if c == c1 or c == c2:
+                                continue
+                            if not has_active_corners(r1, r2, c1, c2, digit):
+                                break
+                            if self.grid[r1][c] == EMPTY_CELL:
                                 eliminate_and_place(
                                     r1,
                                     c,
                                     digit,
                                     f"for digit {digit} in columns {c1},{c2} rows {r1},{r2}",
                                 )
-                            if c != c1 and c != c2 and self.grid[r2][c] == EMPTY_CELL:
+                            if not has_active_corners(r1, r2, c1, c2, digit):
+                                break
+                            if self.grid[r2][c] == EMPTY_CELL:
                                 eliminate_and_place(
                                     r2,
                                     c,
@@ -448,6 +511,30 @@ class SudokuSolver:
         return candidates
 
     _get_cell_candidates = get_cell_candidates
+
+    @staticmethod
+    def _invalidate_peer_candidates(
+        cell_candidates: dict[tuple[int, int], set[int]],
+        row: int,
+        col: int,
+        placed_value: int,
+    ) -> None:
+        cell_candidates.pop((row, col), None)
+        for c in range(GRID_SIZE):
+            peer = cell_candidates.get((row, c))
+            if peer is not None:
+                peer.discard(placed_value)
+        for r in range(GRID_SIZE):
+            peer = cell_candidates.get((r, col))
+            if peer is not None:
+                peer.discard(placed_value)
+        start_row = (row // BLOCK_SIZE) * BLOCK_SIZE
+        start_col = (col // BLOCK_SIZE) * BLOCK_SIZE
+        for r in range(start_row, start_row + BLOCK_SIZE):
+            for c in range(start_col, start_col + BLOCK_SIZE):
+                peer = cell_candidates.get((r, c))
+                if peer is not None:
+                    peer.discard(placed_value)
 
     def _find_missing_digit(self, values: list[int]) -> int:
         present = {value for value in values if value != EMPTY_CELL}

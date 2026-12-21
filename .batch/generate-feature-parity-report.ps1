@@ -15,78 +15,109 @@ param(
     "demo-apps/demoapp001-typescript-cypress/tests/features",
     "demo-apps/demoapp002-python-pytest/tests/features",
     "demo-apps/demoapp003-csharp-specflow/tests/features"
-  )
+  ),
+  [string]$RepositoryRoot = (Split-Path -Parent $PSScriptRoot),
+  [string]$OutputDirectory = ""
 )
 
 $ErrorActionPreference = 'Stop'
 
-$repoRoot   = Split-Path -Parent $PSScriptRoot
+$repoRoot   = (Resolve-Path -LiteralPath $RepositoryRoot).Path
 $canonical  = Join-Path $repoRoot $CanonicalRoot
-$outDir     = Join-Path $repoRoot ".results/feature-parity"
+$outDir     = if ([string]::IsNullOrWhiteSpace($OutputDirectory)) { Join-Path $repoRoot ".results/feature-parity" } else { $OutputDirectory }
 $timestamp  = (Get-Date).ToUniversalTime().ToString('yyyyMMddTHHmmZ')
 $reportFile = Join-Path $outDir "FEATURE_PARITY_${timestamp}.md"
 
 New-Item -ItemType Directory -Path $outDir -Force | Out-Null
 
-$canonicalFeatures = Get-ChildItem -Path $canonical -Recurse -Filter "*.feature"
 $results = [System.Collections.Generic.List[hashtable]]::new()
 $overallPass = $true
 
-foreach ($stackRootEntry in $StackRoot) {
-  $stack = Join-Path $repoRoot $stackRootEntry
+if (-not (Test-Path -LiteralPath $canonical -PathType Container)) {
+  $results.Add(@{
+    StackRoot     = '(all)'
+    CanonicalPath = $CanonicalRoot
+    StackPath     = '(canonical root not found)'
+    Status        = 'MISSING'
+    Notes         = 'Canonical feature root directory not found'
+  })
+  $overallPass = $false
+  $canonicalFeatures = @()
+} else {
+  $canonicalFeatures = @(Get-ChildItem -LiteralPath $canonical -Recurse -Filter "*.feature" -File)
+  if ($canonicalFeatures.Count -eq 0) {
+    $results.Add(@{
+      StackRoot     = '(all)'
+      CanonicalPath = $CanonicalRoot
+      StackPath     = '(no canonical features)'
+      Status        = 'MISSING'
+      Notes         = 'Canonical feature set is empty (0 .feature files found)'
+    })
+    $overallPass = $false
+  }
+}
 
-  if (-not (Test-Path -LiteralPath $stack)) {
+if ($canonicalFeatures.Count -gt 0) {
+  foreach ($stackRootEntry in $StackRoot) {
+    $stack = Join-Path $repoRoot $stackRootEntry
+
+    if (-not (Test-Path -LiteralPath $stack -PathType Container)) {
+      foreach ($cf in $canonicalFeatures) {
+        $results.Add(@{
+          StackRoot     = $stackRootEntry
+          CanonicalPath = $cf.FullName.Substring($repoRoot.Length).TrimStart('\','/')
+          StackPath     = "(stack root not found)"
+          Status        = 'MISSING'
+          Notes         = 'Stack-local feature root not found'
+        })
+      }
+      $overallPass = $false
+      continue
+    }
+
+    $stackFeatures = @(Get-ChildItem -LiteralPath $stack -Recurse -Filter "*.feature" -File)
+
     foreach ($cf in $canonicalFeatures) {
-      $results.Add(@{
+      # Stack-local copies are flat (filename only, no subdirectory replication)
+      $fileName  = $cf.Name
+      $stackFile = $stackFeatures | Where-Object { $_.Name -eq $fileName } | Select-Object -First 1
+
+      $entry = @{
         StackRoot     = $stackRootEntry
         CanonicalPath = $cf.FullName.Substring($repoRoot.Length).TrimStart('\','/')
-        StackPath     = "(stack root not found)"
-        Status        = 'MISSING'
-        Notes         = 'Stack-local feature root not found'
-      })
-    }
-    $overallPass = $false
-    continue
-  }
-
-  $stackFeatures = Get-ChildItem -Path $stack -Recurse -Filter "*.feature"
-
-  foreach ($cf in $canonicalFeatures) {
-    # Stack-local copies are flat (filename only, no subdirectory replication)
-    $fileName  = $cf.Name
-    $stackFile = $stackFeatures | Where-Object { $_.Name -eq $fileName } | Select-Object -First 1
-
-    $entry = @{
-      StackRoot     = $stackRootEntry
-      CanonicalPath = $cf.FullName.Substring($repoRoot.Length).TrimStart('\','/')
-      StackPath     = if ($stackFile) { $stackFile.FullName.Substring($repoRoot.Length).TrimStart('\','/') } else { "(not found)" }
-      Status        = ''
-      Notes         = ''
-    }
-
-    if (-not $stackFile) {
-      $entry.Status = 'MISSING'
-      $entry.Notes  = 'Stack-local copy not found by filename'
-      $overallPass  = $false
-    } else {
-      # Compare non-tag lines (tag lines carry stack-local additions)
-      $canonLines = (Get-Content $cf.FullName) | Where-Object { $_ -notmatch '^\s*@' }
-      $stackLines = (Get-Content $stackFile.FullName) | Where-Object { $_ -notmatch '^\s*@' }
-
-      $canonBody = ($canonLines -join "`n").Trim()
-      $stackBody = ($stackLines -join "`n").Trim()
-
-      if ($canonBody -eq $stackBody) {
-        $entry.Status = 'IN_PARITY'
-        $entry.Notes  = 'Bodies match after tag-line exclusion'
-      } else {
-        $entry.Status = 'DRIFT'
-        $entry.Notes  = 'Body mismatch after tag-line exclusion'
-        $overallPass  = $false
+        StackPath     = if ($stackFile) { $stackFile.FullName.Substring($repoRoot.Length).TrimStart('\','/') } else { "(not found)" }
+        Status        = ''
+        Notes         = ''
       }
-    }
 
-    $results.Add($entry)
+      if (-not $stackFile) {
+        $entry.Status = 'MISSING'
+        $entry.Notes  = 'Stack-local copy not found by filename'
+        $overallPass  = $false
+      } else {
+        # Compare non-tag lines (tag lines carry stack-local additions)
+        $canonLines = @(Get-Content -LiteralPath $cf.FullName -Encoding UTF8) | Where-Object { $_ -notmatch '^\s*@' }
+        $stackLines = @(Get-Content -LiteralPath $stackFile.FullName -Encoding UTF8) | Where-Object { $_ -notmatch '^\s*@' }
+
+        $canonBody = ($canonLines -join "`n").Trim()
+        $stackBody = ($stackLines -join "`n").Trim()
+
+        if ([string]::IsNullOrWhiteSpace($canonBody)) {
+          $entry.Status = 'DRIFT'
+          $entry.Notes  = 'Canonical feature file is empty'
+          $overallPass  = $false
+        } elseif ($canonBody -eq $stackBody) {
+          $entry.Status = 'IN_PARITY'
+          $entry.Notes  = 'Bodies match after tag-line exclusion'
+        } else {
+          $entry.Status = 'DRIFT'
+          $entry.Notes  = 'Body mismatch after tag-line exclusion'
+          $overallPass  = $false
+        }
+      }
+
+      $results.Add($entry)
+    }
   }
 }
 
@@ -94,12 +125,16 @@ $inParity = @($results | Where-Object { $_.Status -eq 'IN_PARITY' }).Count
 $missing  = @($results | Where-Object { $_.Status -eq 'MISSING'   }).Count
 $drift    = @($results | Where-Object { $_.Status -eq 'DRIFT'     }).Count
 
-$overallResult = if ($missing -gt 0) {
+$overallResult = if ($missing -gt 0 -or $inParity -eq 0) {
   'MISSING'
 } elseif ($drift -gt 0) {
   'DRIFT'
 } else {
   'PASS'
+}
+
+if ($overallResult -ne 'PASS') {
+  $overallPass = $false
 }
 
 # Build markdown report

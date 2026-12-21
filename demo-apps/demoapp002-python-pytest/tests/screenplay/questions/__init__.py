@@ -70,6 +70,14 @@ class GridCell:
         )
 
     @staticmethod
+    def all_empty() -> Question:
+        return Question(
+            lambda actor: all(
+                cell == EMPTY_CELL for row in actor.ability_to(UseSudokuSolver).get_solver().grid for cell in row
+            )
+        )
+
+    @staticmethod
     def in_row(row: int, value: int) -> Question:
         return Question(lambda actor: value in actor.ability_to(UseSudokuSolver).get_solver().grid[row])
 
@@ -171,6 +179,12 @@ class MultipleSolvers:
     @staticmethod
     def count() -> Question:
         return Question(lambda actor: len(actor.ability_to(UseSudokuSolver).multiple_solvers))
+
+    @staticmethod
+    def difficulties() -> Question:
+        return Question(
+            lambda actor: [puzzle.difficulty for puzzle in actor.ability_to(UseSudokuSolver).filtered_puzzles]
+        )
 
     @staticmethod
     def are_independent() -> Question:

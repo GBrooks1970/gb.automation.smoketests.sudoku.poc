@@ -141,6 +141,59 @@ try {
     $missingOwner = $activeVulnerabilityException.Clone()
     $missingOwner.owner = ''
     Invoke-Control 'missing-owner' demoapp001 npm-audit $npmHigh 1 (New-Policy @($missingOwner)) 1 fail
+
+    # BACKLOG-105: missing, empty, and malformed native report and policy file controls
+    $badInputCases = @(
+        @{ Name = 'missing-native-report'; ReportMode = 'missing'; PolicyMode = 'valid'; ExpectToolStatus = 'outage' }
+        @{ Name = 'empty-native-report'; ReportMode = 'empty'; PolicyMode = 'valid'; ExpectToolStatus = 'outage' }
+        @{ Name = 'malformed-native-report'; ReportMode = 'malformed'; PolicyMode = 'valid'; ExpectToolStatus = 'outage' }
+        @{ Name = 'missing-policy-file'; ReportMode = 'valid'; PolicyMode = 'missing'; ExpectPolicyError = $true }
+        @{ Name = 'empty-policy-file'; ReportMode = 'valid'; PolicyMode = 'empty'; ExpectPolicyError = $true }
+        @{ Name = 'malformed-policy-file'; ReportMode = 'valid'; PolicyMode = 'malformed'; ExpectPolicyError = $true }
+    )
+    foreach ($case in $badInputCases) {
+        $caseRoot = Join-Path $fixtureRoot $case.Name
+        $reportPath = Join-Path $caseRoot 'native.json'
+        $policyPath = Join-Path $caseRoot 'policy.json'
+        $evidenceRoot = Join-Path $caseRoot 'evidence'
+        New-Item -ItemType Directory -Path $caseRoot -Force | Out-Null
+
+        if ($case.ReportMode -eq 'valid') {
+            Write-JsonFixture -Path $reportPath -Value $npmClean
+        } elseif ($case.ReportMode -eq 'empty') {
+            [IO.File]::WriteAllBytes($reportPath, [byte[]]@())
+        } elseif ($case.ReportMode -eq 'malformed') {
+            [IO.File]::WriteAllText($reportPath, '{not-json')
+        }
+
+        if ($case.PolicyMode -eq 'valid') {
+            Write-JsonFixture -Path $policyPath -Value (New-Policy)
+        } elseif ($case.PolicyMode -eq 'empty') {
+            [IO.File]::WriteAllBytes($policyPath, [byte[]]@())
+        } elseif ($case.PolicyMode -eq 'malformed') {
+            [IO.File]::WriteAllText($policyPath, '{not-json')
+        }
+
+        $out = & $evaluator -Stack demoapp001 -Tool npm-audit -NativeReport $reportPath `
+            -NativeExitCode 0 -EvidenceRoot $evidenceRoot -PolicyPath $policyPath `
+            -AsOfDate $asOfDate *>&1
+        if ($LASTEXITCODE -ne 1) {
+            $out | Write-Host
+            throw "$($case.Name) expected exit 1, received $LASTEXITCODE"
+        }
+        $summary = Get-Content -LiteralPath (Join-Path $evidenceRoot 'audit/dependency-audit-summary.json') -Raw | ConvertFrom-Json
+        if ($summary.status -ne 'fail') {
+            throw "$($case.Name) expected status fail, received $($summary.status)"
+        }
+        if ($case.ExpectToolStatus -and $summary.toolStatus -ne $case.ExpectToolStatus) {
+            throw "$($case.Name) expected toolStatus $($case.ExpectToolStatus), received $($summary.toolStatus)"
+        }
+        if ($case.ExpectPolicyError -and @($summary.policyErrors).Count -eq 0) {
+            throw "$($case.Name) expected policyErrors to be non-empty"
+        }
+        $script:checkCount += 1
+        Write-Host "  OK    $($case.Name) -> fail"
+    }
 } finally {
     if (Test-Path -LiteralPath $fixtureRoot) {
         Remove-Item -LiteralPath $fixtureRoot -Recurse -Force

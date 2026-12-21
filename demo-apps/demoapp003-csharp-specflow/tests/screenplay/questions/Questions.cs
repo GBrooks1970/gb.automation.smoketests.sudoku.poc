@@ -42,6 +42,9 @@ public static class GridCell
     public static IQuestion<bool> AllFilled() =>
         new DelegateQuestion<bool>(actor => actor.AbilityTo<UseSudokuSolver>().GetSolver().Grid.All(row => row.All(cell => cell != Constants.EmptyCell)));
 
+    public static IQuestion<bool> AllEmpty() =>
+        new DelegateQuestion<bool>(actor => actor.AbilityTo<UseSudokuSolver>().GetSolver().Grid.All(row => row.All(cell => cell == Constants.EmptyCell)));
+
     public static IQuestion<bool> InRow(int row, int value) =>
         new DelegateQuestion<bool>(actor => actor.AbilityTo<UseSudokuSolver>().GetSolver().Grid[row].Contains(value));
 
@@ -135,6 +138,10 @@ public static class MultipleSolvers
 {
     public static IQuestion<int> Count() =>
         new DelegateQuestion<int>(actor => actor.AbilityTo<UseSudokuSolver>().MultipleSolvers.Count);
+
+    public static IQuestion<IReadOnlyList<string>> Difficulties() =>
+        new DelegateQuestion<IReadOnlyList<string>>(actor =>
+            actor.AbilityTo<UseSudokuSolver>().FilteredPuzzles.Select(puzzle => puzzle.Difficulty).ToArray());
 
     public static IQuestion<bool> AreIndependent() =>
         new DelegateQuestion<bool>(actor =>

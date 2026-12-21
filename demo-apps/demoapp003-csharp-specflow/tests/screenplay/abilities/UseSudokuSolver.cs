@@ -15,6 +15,7 @@ public sealed class UseSudokuSolver : IAbility
     public int[][] GridSnapshot { get; private set; } = [];
     public string ValidationResult { get; private set; } = "";
     public IReadOnlyList<SudokuSolver> MultipleSolvers { get; private set; } = [];
+    public IReadOnlyList<Puzzle> FilteredPuzzles { get; private set; } = [];
     public Exception? SolverError { get; private set; }
     public AuditTrail? LastAuditTrail { get; private set; }
 
@@ -92,5 +93,7 @@ public sealed class UseSudokuSolver : IAbility
 
     public void SetMultipleSolvers(IReadOnlyList<SudokuSolver> solvers) => MultipleSolvers = solvers;
 
-    public void SetSolverError(Exception error) => SolverError = error;
+    public void SetFilteredPuzzles(IReadOnlyList<Puzzle> puzzles) => FilteredPuzzles = puzzles;
+
+    public void SetSolverError(Exception? error) => SolverError = error;
 }

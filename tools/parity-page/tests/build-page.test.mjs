@@ -109,3 +109,19 @@ test('render escapes a closing script tag inside data', () => {
 test('render rejects a template without its placeholders', () => {
   assert.throws(() => render({}, '<p>no placeholders</p>', ''), /missing its data or script placeholder/);
 });
+
+test('build fails closed on empty, missing, and malformed Stack result files (BACKLOG-105)', () => {
+  for (const mode of ['empty', 'missing', 'malformed']) {
+    const dir = copyFixtures();
+    const out = tmp();
+    try {
+      const target = join(dir, STACKS[2].dir, STACKS[2].file);
+      if (mode === 'empty') writeFileSync(target, '');
+      else if (mode === 'missing') rmSync(target);
+      else writeFileSync(target, '{broken-ndjson');
+
+      assert.throws(() => build({ root: dir, feature, out, env: {} }), /cannot build the page from results that fail the gate/);
+      assert.ok(!existsSync(join(out, 'index.html')), `${mode} results must not emit index.html`);
+    } finally { done(dir, out); }
+  }
+});

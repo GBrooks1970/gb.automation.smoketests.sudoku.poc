@@ -45,6 +45,10 @@ export function gate(results, expected, problems = []) {
   lines.push(`expected from feature: ${expected.executions} executions, ${expected.steps} steps each`);
   lines.push(`executions: ${STACKS.map((s) => `${s.id} ${results[s.id]?.length ?? 'n/a'}`).join(', ')}`);
 
+  if (expected.executions <= 0 || expected.steps <= 0) {
+    lines.push(`FAIL feature expanded to 0 executions (${expected.executions} executions, ${expected.steps} steps)`);
+  }
+
   const expectedKeys = keyed(expected.rows).map((k) => k.key);
   const keyedByStack = {};
   for (const stack of present) {

@@ -18,7 +18,7 @@ This demo application implements the [Sudoku Solver Design Specification](../../
 | **Compiler** | TypeScript Compiler (tsc) | 5.x | Transpiles TypeScript to JavaScript |
 | **Dev Runner** | ts-node | 10.x | Direct TypeScript execution for development |
 | **Module System** | CommonJS | ES2020 | Node.js module compatibility |
-| **Testing** | Cucumber.js + Serenity/JS | 12.x / 3.43.x | Executable BDD/Screenplay contract |
+| **Testing** | Cucumber.js + Serenity/JS | 13.x / 3.43.x | Executable BDD/Screenplay contract |
 | **API** | Express | 5.2.x | REST API and Web UI host |
 | **API Contract** | Redocly + OpenAPI Backend | 2.41.x / 5.19.x | Lint and real-response validation |
 | **Package Manager** | npm | - | Dependency management |
@@ -69,8 +69,8 @@ Exit code contract:
     SUDOKU SOLVER - Basic Algorithm Demo
 ===========================================
 
-Loaded 4 puzzles from puzzles.json
-Available puzzles: Easy Scan Grid, Logic Squeeze Grid, Minimal Clues, Empty Grid
+Loaded 5 puzzles from puzzles.json
+Available puzzles: Easy Scan Grid, Logic Squeeze Grid, Minimal Clues, Crosshatch Challenge, Empty Grid
 
 >>> Solving ALL puzzles...
 
@@ -254,7 +254,7 @@ The hosted Web application at `http://localhost:3000` provides two operational m
 2. **Interactive Tutor (Guided Mode)**:
    - Interactive 9×9 grid accepting preset puzzle clues or custom keyboard/keypad entry (1–9, Backspace, Arrow navigation).
    - **"Get Hint / Next Move"** calls `POST /api/tutor/hint` to evaluate the next deterministic step via `SudokuTutorService` in DR-041 priority order without solving mutation.
-   - **Visual Highlighting**: Distinctly highlights target cell, peer units (row, column, block), secondary pair/fish cells, and candidate eliminations.
+   - **Visual Highlighting**: Distinctly highlights the target cell, peer units (row, column, block), and supporting pair/fish cells via `highlightCells` and `highlightUnits`.
    - **Pedagogical Rationale**: Displays human-readable, educational explanations explaining why the move is logically forced.
    - **"Apply Move"** & **"Auto-Play Hints"**: Allows applying one move at a time or automated stepping through deductions.
 
@@ -272,7 +272,7 @@ deterministically by reusing the maintained solve/visualise logic (`SolveStepTra
 `SudokuApiService` — the same code behind `/api/visualise`), and the viewer reuses the maintained
 `grid.js` / `player.js` unchanged. `npm run build:pages` assembles `pages-dist/`; `npm run check:pages`
 fails if the payloads drift or are non-deterministic, or if the viewer references a server/API or an
-external asset. The `Pages` workflow publishes it on pushes to `main` after that check passes.
+external asset. The `ci.yml` workflow (`pages-build` and `pages-deploy`) publishes it together with the `/parity/` evidence page on pushes to `main` after the combined gate passes.
 
 ---
 
@@ -289,7 +289,7 @@ targeting ES2020. `tsconfig.cucumber.json` extends the compiler scope for tests 
 
 | Package | Declared version |
 |---|---|
-| `@cucumber/cucumber` | `^12.8.3` |
+| `@cucumber/cucumber` | `^13.3.0` |
 | `@serenity-js/core` | `^3.43.2` |
 | `express` | `^5.2.1` |
 | `@redocly/cli` | `2.41.0` |
@@ -331,15 +331,20 @@ Puzzles are stored in `puzzles.json`:
 |------|------------|-----------------|-------------|
 | Easy Scan Grid | easy | SOLVED | Tests Unit Completion and Hidden Singles |
 | Logic Squeeze Grid | medium | SOLVED | Hidden Singles + Naked Singles changes; Unit Completion attempted with no changes |
-| Minimal Clues | hard | STUCK | 17 clues - requires advanced techniques |
+| Minimal Clues | hard | SOLVED | 17 clues - solved with deterministic techniques including Naked Pairs and X-Wing |
+| Crosshatch Challenge | hard | SOLVED | Tests deterministic advanced techniques across rows, columns, and blocks |
 | Empty Grid | test | STUCK | Test case for failure detection |
 
 ---
 
 ## Adding New Puzzles
 
-1. Open `puzzles.json`
-2. Add a new object to the `puzzles` array:
+Under DR-050, `puzzles.json` is replicated byte-identically across all three Stacks.
+
+1. Open all three Stack copies and add the identical object to each `puzzles` array:
+   - `demo-apps/demoapp001-typescript-cypress/puzzles.json`
+   - `demo-apps/demoapp002-python-pytest/puzzles.json`
+   - `demo-apps/demoapp003-csharp-specflow/puzzles.json`
    ```json
    {
      "name": "My Custom Puzzle",
@@ -351,7 +356,8 @@ Puzzles are stored in `puzzles.json`:
      ]
    }
    ```
-3. Run `npm start` to test your puzzle
+2. Verify byte-for-byte parity from the repository root with `.\.batch\check-puzzles-parity.ps1` (or `.\.batch\run-parity-checks.ps1`)
+3. Run `npm start` (and the other Stack suites) to test your puzzle
 
 ---
 
@@ -376,7 +382,7 @@ Test scenarios are defined in [BasicSudokuSolverLogic.feature](tests/features/Ba
 **Total Scenarios:** 55 scenarios / 309 steps
 
 The [current native execution inventory (2026-10-07)](../../DOCS/.analysis/2026-10-07-component-execution-inventory.json)
-records 115 focused component tests and 12 OpenAPI response-contract tests. REST API integration and
+records 117 focused component tests and 12 OpenAPI response-contract tests. REST API integration and
 selected-scope coverage floors complement the canonical acceptance contract. Historical mutation
 observation (2026-07-28): the focused loader/orchestrator trial killed 10/10 mutations. Run
 `npm test`, `npm run test:coverage`, `npm run verify:openapi`, and `npm run test:mutation-trial`
@@ -492,6 +498,24 @@ status-code authority is [`docs/openapi.yaml`](docs/openapi.yaml) under DR-035.
 
 The Express host serves the browser player and exposes the visualisation endpoint. See
 [web-ui-solver-visualisation.md](../../DOCS/.design/web-ui-solver-visualisation.md).
+
+### 4. Interactive Sudoku Tutor ([interactive-sudoku-tutor.md](../../DOCS/.design/interactive-sudoku-tutor.md))
+
+**Status:** Implemented (`BACKLOG-015` / `DR-042`)
+
+Next-move deterministic hint service (`POST /api/tutor/hint`) and guided Web UI mode with target/unit highlighting, move explanations, and race-safe hint application (`DR-046`).
+
+### 5. Sudoku Puzzle Generator ([puzzle-generator.md](../../DOCS/.design/puzzle-generator.md))
+
+**Status:** Implemented (`BACKLOG-016` / `DR-043`)
+
+Deterministic seeded puzzle generation (`POST /api/generator/generate`) with uniqueness verification, optional 180-degree rotational symmetry, technique-based difficulty grading (`DR-044`), and bounded exhaustion (`DR-045`).
+
+### 6. Static Evidence Site (GitHub Pages)
+
+**Status:** Implemented (`BACKLOG-071` / `DR-040`, `BACKLOG-075` / `DR-047`)
+
+Browser-only precomputed solve visualiser (`/`) and three-stack parity evidence page (`/parity/`), built and deployed by `ci.yml` (`pages-build` and `pages-deploy`) on `main`.
 
 ---
 

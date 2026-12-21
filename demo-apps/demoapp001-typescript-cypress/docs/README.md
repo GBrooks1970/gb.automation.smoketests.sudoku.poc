@@ -1,9 +1,9 @@
 # DEMOAPP001_TYPESCRIPT_CYPRESS — Stack README
 
 **Language:** TypeScript 5.x
-**Framework:** Cucumber.js 12 + Serenity/JS 3.43.2
+**Framework:** Cucumber.js 13 + Serenity/JS 3.43.2
 **Surface types:** @util, @api
-**Last updated:** 2026-10-07
+**Last updated:** 2026-12-20
 
 ---
 
@@ -39,7 +39,7 @@ Expected output, backed by the
 and canonical feature contract:
 
 ```text
-115 component tests (115 passed)
+117 component tests (117 passed)
 55 scenarios (55 passed)
 309 steps (309 passed)
 API integration tests: PASS

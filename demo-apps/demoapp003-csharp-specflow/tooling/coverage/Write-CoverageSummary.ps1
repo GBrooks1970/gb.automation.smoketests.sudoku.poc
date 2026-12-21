@@ -18,15 +18,39 @@ if ($null -eq $report) {
     throw "No coverage.cobertura.xml report found under $resolvedDirectory"
 }
 
-[xml]$coverage = Get-Content -LiteralPath $report.FullName -Raw
-$summary = $coverage.coverage
+if ($report.Length -eq 0) {
+    throw "Empty coverage.cobertura.xml report: $($report.FullName)"
+}
 
-$linesCovered = [int]$summary.'lines-covered'
-$linesValid = [int]$summary.'lines-valid'
-$branchesCovered = [int]$summary.'branches-covered'
-$branchesValid = [int]$summary.'branches-valid'
+$rawContent = Get-Content -LiteralPath $report.FullName -Raw
+if ([string]::IsNullOrWhiteSpace($rawContent)) {
+    throw "Empty coverage.cobertura.xml report: $($report.FullName)"
+}
 
-$linePercent = if ($linesValid -eq 0) { 0 } else { 100 * $linesCovered / $linesValid }
+[xml]$coverage = $rawContent
+$summary = $coverage.DocumentElement
+if ($null -eq $summary -or $summary.LocalName -ne 'coverage') {
+    throw "Invalid Cobertura root element in $($report.FullName)"
+}
+
+foreach ($attr in @('lines-covered', 'lines-valid', 'branches-covered', 'branches-valid')) {
+    $rawAttr = $summary.GetAttribute($attr)
+    $parsedAttr = 0
+    if ([string]::IsNullOrWhiteSpace($rawAttr) -or -not [int]::TryParse($rawAttr, [ref]$parsedAttr) -or $parsedAttr -lt 0) {
+        throw "Missing or invalid Cobertura attribute '$attr' in $($report.FullName)"
+    }
+}
+
+$linesCovered = [int]$summary.GetAttribute('lines-covered')
+$linesValid = [int]$summary.GetAttribute('lines-valid')
+$branchesCovered = [int]$summary.GetAttribute('branches-covered')
+$branchesValid = [int]$summary.GetAttribute('branches-valid')
+
+if ($linesValid -le 0) {
+    throw "Cobertura report has zero valid lines in $($report.FullName)"
+}
+
+$linePercent = 100 * $linesCovered / $linesValid
 $branchPercent = if ($branchesValid -eq 0) { 0 } else { 100 * $branchesCovered / $branchesValid }
 
 Write-Output 'DEMOAPP003 component coverage policy'

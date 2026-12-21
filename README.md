@@ -175,7 +175,7 @@ gb.automation.smoketests.sudoku.poc/
 
 | Document | Purpose | Status |
 |----------|---------|--------|
-| [audit-trail-feature.md](DOCS/.design/audit-trail-feature.md) | Audit trail logging system | Design complete |
+| [audit-trail-feature.md](DOCS/.design/audit-trail-feature.md) | Audit trail logging system | Implemented across all three Stacks |
 | [orchestration-attempt-events.md](DOCS/.design/orchestration-attempt-events.md) | Cross-stack attempt-event evidence contract (DR-037) | Implemented by SUD-22 |
 | [rest-api-wrapper.md](DOCS/.design/rest-api-wrapper.md) | Historical REST API design proposal | Superseded as implementation authority by [OpenAPI](demo-apps/demoapp001-typescript-cypress/docs/openapi.yaml) (DR-035) |
 
@@ -262,6 +262,7 @@ is a staging decision, not a parity failure. See the authoritative matrix in the
 | REST API | ✅ | 🛣️ | 🛣️ | Staged; roadmap for Py/C# |
 | Web UI visualisation | ✅ | 🛣️ | 🛣️ | Staged; roadmap for Py/C# |
 | Interactive Tutor | ✅ | 🛣️ | 🛣️ | Staged; roadmap for Py/C# |
+| Puzzle Generator | ✅ | 🛣️ | 🛣️ | Staged; roadmap for Py/C# |
 | Performance tooling | ✅ | ✅ | ✅ | Extension (all stacks) |
 
 Legend: ✅ present · 🛣️ roadmap · ➖ not carried (no roadmap commitment).
@@ -311,8 +312,8 @@ All implementations follow established software engineering principles:
 - **Unit Testability** - Each algorithm callable independently with deterministic results
 
 The [current execution inventory (2026-10-07)](DOCS/.analysis/2026-10-07-component-execution-inventory.json)
-records native test results: DEMOAPP001 has 115 component tests and 12 OpenAPI contract tests,
-DEMOAPP002 has 32 component tests, and DEMOAPP003 has 30 component tests. Each Stack also runs the
+records native test results: DEMOAPP001 has 117 component tests and 12 OpenAPI contract tests,
+DEMOAPP002 has 34 component tests, and DEMOAPP003 has 32 component tests. Each Stack also runs the
 canonical 55-scenario behaviour contract. Component coverage is enforced against deliberately
 selected production scope using conservative floors. The retained percentages below are
 historical measured baselines, with their capture dates beside each observation:
@@ -340,8 +341,8 @@ CI retains equivalent diagnostic evidence for seven days, even when a Stack fail
 Each job verifies its required files before upload, and `if-no-files-found: error` prevents an
 empty evidence publication from appearing successful. The checker requires 19 evidence paths across
 the three Stacks (6 TypeScript, 6 Python and 7 C#). `.batch/test-ci-evidence-contract.ps1` rejects
-all 19 required-file omissions and two malformed Cucumber Messages controls: 21 distinct negative
-controls, without relying on a live Actions run.
+missing, empty, and malformed inputs across all 19 paths plus malformed Cucumber Messages controls
+(59 distinct negative controls), without relying on a live Actions run.
 
 DR-039 blocks each Stack for unexcepted high/critical findings, findings whose severity is unknown,
 and audit-tool or registry outages. Temporary vulnerability/outage exceptions live only in
@@ -393,7 +394,7 @@ public repository after 60 days without activity. See
 
 **Transparency and Reasoning:**
 - **Deterministic Logic** - Same input always produces same solving sequence
-- **Audit Capability** - Each move has a logical justification (design available)
+- **Audit Capability** - Each move has a logical justification (implemented across all three Stacks)
 - **Step-by-Step Visibility** - Clear progression through solving techniques
 
 ## Solving Capabilities
@@ -417,7 +418,7 @@ When implementing in a new technology stack:
 4. **Implement the Gherkin scenarios** from the test specification
 5. **Maintain the same behavior** across all implementations
 
-**Prerequisite for local parity gates:** the `.batch/*.ps1` parity scripts (memory-key, feature, and step-text parity) run via PowerShell. To reproduce these gates locally you need [PowerShell (`pwsh`) 7+](https://github.com/PowerShell/PowerShell) installed; CI runs them on `ubuntu-latest` with `pwsh` preinstalled. A pure Node/Python/C# toolchain alone is not sufficient to run the parity checks.
+**Prerequisite for local parity gates:** the `.batch/*.ps1` parity and governance scripts (including `check-ra-header-currency.ps1`, `check-memory-key-parity.ps1`, `generate-feature-parity-report.ps1`, `check-step-text-parity.ps1`, `check-puzzles-parity.ps1`, `test-documentation-currency.ps1`, and `test-p15-verdict-controls.ps1`) run via PowerShell. To reproduce these gates locally you need [PowerShell (`pwsh`) 7+](https://github.com/PowerShell/PowerShell) installed; CI runs them on `ubuntu-latest` with `pwsh` preinstalled. A pure Node/Python/C# toolchain alone is not sufficient to run the parity checks.
 
 ## License
 

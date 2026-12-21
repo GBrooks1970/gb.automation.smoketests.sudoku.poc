@@ -16,6 +16,22 @@ $fixtures = @{
     'dependency-audit-native.txt' = '{"fixture":"native audit output"}'
 }
 
+$malformedFixtures = @{
+    'cucumber.json' = '{not-valid-json'
+    'pytest-cucumber.json' = '[]'
+    'cucumber-junit.xml' = '<wrongroot />'
+    'pytest-junit.xml' = '<broken-xml'
+    'coverage.xml' = '<notcoverage />'
+    'component.trx' = '<broken-trx'
+    'reqnroll.trx' = '<WrongRoot />'
+    'reqnroll.ndjson' = "{`"meta`":{}}`nnot json`n"
+    'coverage.cobertura.xml' = '<wrongroot />'
+    'lcov.info' = "TN:`nend_of_record`n"
+    'component-coverage.txt' = "   `r`n   "
+    'dependency-audit-native.txt' = "   `t`n"
+    'dependency-audit-summary.json' = '{"schemaVersion":1,"stack":"wrong","status":"fail"}'
+}
+
 $mutationCount = 0
 foreach ($stack in @('demoapp001', 'demoapp002', 'demoapp003')) {
     $root = Join-Path ([IO.Path]::GetTempPath()) "sudoku-ci-evidence-$stack-$([guid]::NewGuid())"
@@ -50,18 +66,40 @@ foreach ($stack in @('demoapp001', 'demoapp002', 'demoapp003')) {
 
         foreach ($relativePath in $required) {
             $path = Join-Path $root ($relativePath -replace '/', [IO.Path]::DirectorySeparatorChar)
+            $leaf = [IO.Path]::GetFileName($path)
             $content = Get-Content -LiteralPath $path -Raw -Encoding UTF8
-            Remove-Item -LiteralPath $path -Force
 
+            # 1. Missing file
+            Remove-Item -LiteralPath $path -Force
             $mutationOutput = & $checker -Stack $stack -EvidenceRoot $root *>&1
             if ($LASTEXITCODE -eq 0) {
                 $mutationOutput | Write-Host
                 throw "$stack evidence contract accepted missing $relativePath"
             }
-
-            [IO.File]::WriteAllText($path, $content)
             $mutationCount += 1
             Write-Host "  OK    $stack rejected missing $relativePath"
+
+            # 2. Empty (0-byte) file (BACKLOG-105)
+            [IO.File]::WriteAllBytes($path, [byte[]]@())
+            $emptyOutput = & $checker -Stack $stack -EvidenceRoot $root *>&1
+            if ($LASTEXITCODE -eq 0) {
+                $emptyOutput | Write-Host
+                throw "$stack evidence contract accepted empty $relativePath"
+            }
+            $mutationCount += 1
+            Write-Host "  OK    $stack rejected empty $relativePath"
+
+            # 3. Malformed content (BACKLOG-105)
+            [IO.File]::WriteAllText($path, $malformedFixtures[$leaf])
+            $malformedOutput = & $checker -Stack $stack -EvidenceRoot $root *>&1
+            if ($LASTEXITCODE -eq 0) {
+                $malformedOutput | Write-Host
+                throw "$stack evidence contract accepted malformed $relativePath"
+            }
+            $mutationCount += 1
+            Write-Host "  OK    $stack rejected malformed $relativePath"
+
+            [IO.File]::WriteAllText($path, $content)
         }
     } finally {
         if (Test-Path -LiteralPath $root) {
@@ -70,7 +108,7 @@ foreach ($stack in @('demoapp001', 'demoapp002', 'demoapp003')) {
     }
 }
 
-# Content mutations for the Cucumber Messages file: invalid JSON, and no 'meta' message.
+# Additional Cucumber Messages content mutation: valid JSONL without 'meta' record, and malformed JSON audit summary.
 $ndjsonRoot = Join-Path ([IO.Path]::GetTempPath()) "sudoku-ci-evidence-ndjson-$([guid]::NewGuid())"
 try {
     $ndjsonStack = 'demoapp003'
@@ -85,17 +123,25 @@ try {
     }
     $messages = Join-Path $ndjsonRoot 'test-results/reqnroll.ndjson'
     $good = Get-Content -LiteralPath $messages -Raw -Encoding UTF8
-    foreach ($bad in @("{`"meta`":{}}`nnot json`n", "{`"testRunStarted`":{}}`n")) {
-        [IO.File]::WriteAllText($messages, $bad)
-        $output = & $checker -Stack $ndjsonStack -EvidenceRoot $ndjsonRoot *>&1
-        if ($LASTEXITCODE -eq 0) {
-            $output | Write-Host
-            throw 'evidence contract accepted a malformed reqnroll.ndjson'
-        }
-        $mutationCount += 1
-        Write-Host '  OK    demoapp003 rejected a malformed reqnroll.ndjson'
+    [IO.File]::WriteAllText($messages, "{`"testRunStarted`":{}}`n")
+    $output = & $checker -Stack $ndjsonStack -EvidenceRoot $ndjsonRoot *>&1
+    if ($LASTEXITCODE -eq 0) {
+        $output | Write-Host
+        throw 'evidence contract accepted reqnroll.ndjson without meta'
     }
+    $mutationCount += 1
+    Write-Host '  OK    demoapp003 rejected reqnroll.ndjson without meta'
     [IO.File]::WriteAllText($messages, $good)
+
+    $auditPath = Join-Path $ndjsonRoot 'audit/dependency-audit-summary.json'
+    [IO.File]::WriteAllText($auditPath, '{broken-audit-json')
+    $auditOut = & $checker -Stack $ndjsonStack -EvidenceRoot $ndjsonRoot *>&1
+    if ($LASTEXITCODE -eq 0) {
+        $auditOut | Write-Host
+        throw 'evidence contract accepted unparseable audit summary JSON'
+    }
+    $mutationCount += 1
+    Write-Host '  OK    demoapp003 rejected unparseable audit summary JSON'
 } finally {
     if (Test-Path -LiteralPath $ndjsonRoot) {
         Remove-Item -LiteralPath $ndjsonRoot -Recurse -Force

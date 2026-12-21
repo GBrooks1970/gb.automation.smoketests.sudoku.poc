@@ -6,7 +6,7 @@ import { InitialiseGrid } from '../tasks/InitialiseGrid';
 import { SetupGridState } from '../tasks/SetupGridState';
 import { SolvePuzzle } from '../tasks/SolvePuzzle';
 import { ApplyAlgorithm } from '../tasks/ApplyAlgorithm';
-import { SimulateError } from '../tasks/SimulateError';
+import { LoadPuzzleFile } from '../tasks/LoadPuzzleFile';
 import { CheckAlgorithmProgress } from '../tasks/CheckAlgorithmProgress';
 import { SolveStatus } from '../questions/SolveStatus';
 import { AlgorithmMadeProgress } from '../questions/AlgorithmMadeProgress';
@@ -21,7 +21,7 @@ import { GRID_SIZE } from '../../../app_src/constants';
 
 Given('a grid with {int} rows instead of {int}', async (rows: number, _expected: number) => {
   if (rows !== GRID_SIZE) {
-    await actorCalled(SOLVER_ACTOR).attemptsTo(SimulateError.forInvalidRowCount(rows));
+    await actorCalled(SOLVER_ACTOR).attemptsTo(LoadPuzzleFile.withInvalidRowCount(rows));
   }
 });
 
@@ -41,11 +41,11 @@ Given('{int} different puzzles are loaded', async (count: number) => {
 // Edge Cases - When steps
 // ---------------------------------------------------------------------------
 
-When('attempting to create a SudokuSolver', async () => {
+When('attempting to load the puzzle via PuzzleLoader', async () => {
   const error = await actorCalled(SOLVER_ACTOR).answer(ErrorThrown.last());
   assert.ok(
     error,
-    'Expected an error to be captured when attempting to create a solver with invalid dimensions'
+    'Expected an error to be captured when attempting to load a puzzle with invalid dimensions'
   );
 });
 

@@ -34,6 +34,13 @@ export const GridCell = {
         .grid.every((r) => r.every((c) => c !== EMPTY_CELL))
     ),
 
+  allEmpty: () =>
+    Question.about('all cells empty', (actor) =>
+      UseSudokuSolver.as(actor)
+        .getSolver()
+        .grid.every((r) => r.every((c) => c === EMPTY_CELL))
+    ),
+
   inRow: (row: number, value: number) =>
     Question.about(`${value} in row ${row}`, (actor) =>
       UseSudokuSolver.as(actor).getSolver().grid[row].includes(value)

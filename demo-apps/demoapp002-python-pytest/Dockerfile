@@ -7,7 +7,7 @@ RUN useradd -m -u 1000 appuser
 COPY pyproject.toml ./
 COPY requirements-test.lock ./
 COPY app_src ./app_src
-RUN python -m pip install --upgrade pip && python -m pip install -c requirements-test.lock -e ".[test]"
+RUN python -m pip install -c requirements-test.lock -e ".[test]"
 
 COPY . .
 RUN chown -R appuser:appuser /workspace

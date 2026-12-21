@@ -28,7 +28,7 @@ jobs:
           persist-credentials: false
 
       - name: Setup Node.js
-        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: 24
           cache: npm
@@ -78,6 +78,14 @@ jobs:
       - name: RA header currency
         shell: pwsh
         run: ./.batch/check-ra-header-currency.ps1
+
+      - name: Documentation currency controls
+        shell: pwsh
+        run: ./.batch/test-documentation-currency.ps1
+
+      - name: P-15 verdict-script bad-input controls
+        shell: pwsh
+        run: ./.batch/test-p15-verdict-controls.ps1 -RequireNode
 
       - name: Memory key parity
         shell: pwsh
@@ -136,7 +144,7 @@ jobs:
           persist-credentials: false
 
       - name: Setup Python
-        uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1 # v6
+        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         with:
           python-version: "3.13"
           cache: pip
@@ -196,7 +204,7 @@ jobs:
           persist-credentials: false
 
       - name: Setup .NET
-        uses: actions/setup-dotnet@26b0ec14cb23fa6904739307f278c14f94c95bf1 # v5
+        uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
         with:
           dotnet-version: "10.0.x"
 
@@ -216,6 +224,10 @@ jobs:
           $componentTrx = Get-ChildItem -Path "$evidenceRoot/coverage/raw" -Recurse -Filter 'component.trx' | Select-Object -First 1
           Copy-Item -LiteralPath $coverage.FullName -Destination "$evidenceRoot/coverage/coverage.cobertura.xml"
           Copy-Item -LiteralPath $componentTrx.FullName -Destination "$evidenceRoot/test-results/component.trx"
+
+      - name: Verify DEMOAPP003 coverage and P-15 verdict controls
+        shell: pwsh
+        run: ./.batch/test-p15-verdict-controls.ps1 -RequireDotnet
 
       - name: Then assertion mutation controls
         shell: pwsh
@@ -273,25 +285,25 @@ jobs:
           persist-credentials: false
 
       - name: Setup Node.js
-        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: 24
 
       # The DEMOAPP001 artefact uploads two paths, so it unpacks as demoapp001/ and feature-parity/ under .results.
       - name: Download DEMOAPP001 evidence
-        uses: actions/download-artifact@37930b1c2abaa49bbe596cd826c3c89aef350131 # v7
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
           name: demoapp001-ci-evidence
           path: .results
 
       - name: Download DEMOAPP002 evidence
-        uses: actions/download-artifact@37930b1c2abaa49bbe596cd826c3c89aef350131 # v7
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
           name: demoapp002-ci-evidence
           path: .results/demoapp002
 
       - name: Download DEMOAPP003 evidence
-        uses: actions/download-artifact@37930b1c2abaa49bbe596cd826c3c89aef350131 # v7
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
           name: demoapp003-ci-evidence
           path: .results/demoapp003
@@ -313,6 +325,58 @@ jobs:
           if-no-files-found: error
           retention-days: 7
 
+  compose-verification:
+    name: Docker Compose verification parity
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+
+      - name: Validate Compose configuration
+        run: docker compose config --quiet
+
+      - name: Build and verify DEMOAPP001 container (with DR-038 coverage floor)
+        run: |
+          docker compose build demoapp001-tests
+          docker compose run --rm demoapp001-tests
+
+      - name: Build and verify DEMOAPP002 container (with DR-038 coverage floor)
+        run: |
+          docker compose build demoapp002-tests
+          docker compose run --rm demoapp002-tests
+
+      - name: Build and verify DEMOAPP003 container (with DR-038 coverage floor)
+        run: |
+          docker compose build demoapp003-tests
+          docker compose run --rm demoapp003-tests
+
+      - name: Verify DEMOAPP003 container fails closed below coverage floor
+        run: |
+          set +e
+          docker compose run --rm demoapp003-tests bash -lc '
+            tmp="$(mktemp -d)"
+            trap "rm -rf \"$tmp\"" EXIT
+            printf "<?xml version=\"1.0\"?><coverage lines-covered=\"75\" lines-valid=\"100\" branches-covered=\"85\" branches-valid=\"100\"></coverage>\n" > "$tmp/coverage.cobertura.xml"
+            dotnet run tooling/coverage/CheckCoverage.cs -- "$tmp" 80 80
+          '
+          code=$?
+          set -e
+          if [ "$code" -eq 0 ]; then
+            echo "FAIL: expected below-floor coverage check inside demoapp003-tests container to fail"
+            exit 1
+          fi
+          echo "PASS: below-floor coverage check inside demoapp003-tests container failed closed (exit $code)"
+
+      - name: Verify parity-checks container
+        run: docker compose run --rm parity-checks
+
+      - name: Build performance-benchmarks container
+        run: docker compose --profile benchmark build performance-benchmarks
+
   gate:
     name: Gate (all stacks green)
     runs-on: ubuntu-latest
@@ -322,6 +386,7 @@ jobs:
       - demoapp002-python-pytest
       - demoapp003-csharp-specflow
       - parity
+      - compose-verification
 
     steps:
       - name: All stacks green and parity verified
@@ -348,7 +413,7 @@ jobs:
           persist-credentials: false
 
       - name: Set up Node 24
-        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: 24
           cache: npm
@@ -367,7 +432,7 @@ jobs:
         run: node scripts/build-pages.cjs
 
       - name: Add the parity evidence page under /parity/
-        uses: actions/download-artifact@37930b1c2abaa49bbe596cd826c3c89aef350131 # v7
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
           name: parity-page
           path: demo-apps/demoapp001-typescript-cypress/pages-dist/parity

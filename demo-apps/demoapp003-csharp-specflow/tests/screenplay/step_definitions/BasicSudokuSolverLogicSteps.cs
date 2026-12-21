@@ -466,47 +466,17 @@ public sealed class BasicSudokuSolverLogicSteps
 
     [Given(@"a puzzle with an 8x9 grid in the JSON file")]
     public void PuzzleWith8x9Grid() =>
-        _actor.AttemptsTo(SimulateError.ForInvalidRowCount(8));
+        _actor.AttemptsTo(LoadPuzzleFile.WithInvalidRowCount(8));
 
     [Given(@"a puzzle with a cell value of (\d+) in the JSON file")]
     public void PuzzleWithInvalidCell(int value) =>
-        _actor.AttemptsTo(SimulateError.ForInvalidCellValue(value));
+        _actor.AttemptsTo(LoadPuzzleFile.WithInvalidCellValue(value));
 
     [Given(@"a puzzle with a JSON boolean cell value of ""([^""]*)""")]
     public void PuzzleWithBooleanCell(string value)
     {
-        var grid = Enumerable.Range(0, Constants.GridSize)
-            .Select(_ => Enumerable.Range(0, Constants.GridSize).Select(_ => (object)0).ToArray())
-            .ToArray();
-        grid[0][0] = bool.Parse(value);
-        var payload = JsonSerializer.Serialize(new
-        {
-            puzzles = new[]
-            {
-                new
-                {
-                    name = "Boolean Cell Boundary",
-                    difficulty = "invalid",
-                    description = "A malformed puzzle containing a JSON boolean cell",
-                    grid,
-                },
-            },
-        });
-        var tempDirectory = Path.Combine(Path.GetTempPath(), $"sudoku-boolean-cell-{Guid.NewGuid():N}");
-        var filePath = Path.Combine(tempDirectory, "puzzles.json");
-
-        Directory.CreateDirectory(tempDirectory);
-        try
-        {
-            File.WriteAllText(filePath, payload);
-            var loader = LoadPuzzles.From(filePath);
-            _actor.WhoCan(loader);
-            _actor.Remember(MemoryKeys.LAST_ERROR, loader.GetError());
-        }
-        finally
-        {
-            Directory.Delete(tempDirectory, recursive: true);
-        }
+        Assert.That(value, Is.EqualTo("true").Or.EqualTo("false"));
+        _actor.AttemptsTo(LoadPuzzleFile.WithBooleanCellValue(bool.Parse(value)));
     }
 
     [Given(@"puzzles are loaded from JSON")]
@@ -516,11 +486,11 @@ public sealed class BasicSudokuSolverLogicSteps
 
     [Given(@"the puzzles.json file does not exist")]
     public void PuzzlesFileMissing() =>
-        _actor.WhoCan(LoadPuzzles.From("nonexistent_puzzles.json"));
+        _actor.AttemptsTo(LoadPuzzleFile.FromMissingPath("nonexistent_puzzles.json"));
 
     [When(@"the PuzzleLoader is initialized with ""([^""]*)""")]
     public void PuzzleLoaderInitialisedWith(string filePath) =>
-        Assert.That(filePath, Is.Not.Empty);
+        _actor.AttemptsTo(LoadPuzzleFile.FromPath(filePath));
 
     [When(@"the PuzzleLoader attempts to load the file")]
     public void PuzzleLoaderAttemptsLoad()
@@ -544,9 +514,8 @@ public sealed class BasicSudokuSolverLogicSteps
     [When(@"the PuzzleLoader is initialized")]
     public void PuzzleLoaderInitialised()
     {
-        var loaderError = _actor.AbilityTo<LoadPuzzles>().GetError();
+        var loaderError = _actor.Answer(ErrorThrown.Last());
         Assert.That(loaderError, Is.Not.Null, "Expected PuzzleLoader to have captured an error for nonexistent file");
-        _actor.AttemptsTo(SimulateError.ForMissingFile());
     }
 
     [Then(@"(\d+) puzzles should be successfully loaded")]
@@ -587,7 +556,14 @@ public sealed class BasicSudokuSolverLogicSteps
     public void OnlyMatchingPuzzles(string difficulty)
     {
         Assert.That(difficulty, Is.Not.Empty);
-        Assert.That(_actor.Answer(MultipleSolvers.Count()), Is.GreaterThan(0));
+        var count = _actor.Answer(MultipleSolvers.Count());
+        var difficulties = _actor.Answer(MultipleSolvers.Difficulties());
+        Assert.That(count, Is.GreaterThan(0));
+        Assert.That(difficulties.Count, Is.EqualTo(count));
+        Assert.That(
+            difficulties.All(actual => string.Equals(actual, difficulty, StringComparison.OrdinalIgnoreCase)),
+            Is.True,
+            $"Expected every returned puzzle difficulty to be \"{difficulty}\", got [{string.Join(", ", difficulties)}]");
     }
 
     [Then(@"the result should be an array of matching puzzles")]
@@ -678,7 +654,7 @@ public sealed class BasicSudokuSolverLogicSteps
 
     [Then(@"no cells should be filled")]
     public void NoCellsFilled() =>
-        Assert.That(_actor.Answer(GridCell.HasEmptyCells()), Is.True);
+        Assert.That(_actor.Answer(GridCell.AllEmpty()), Is.True, "Expected all cells to be empty");
 
     [Then(@"no errors should occur")]
     public void NoErrorsOccur() =>
@@ -689,7 +665,7 @@ public sealed class BasicSudokuSolverLogicSteps
     {
         if (rows != expected)
         {
-            _actor.AttemptsTo(SimulateError.ForInvalidRowCount(rows));
+            _actor.AttemptsTo(LoadPuzzleFile.WithInvalidRowCount(rows));
         }
     }
 
@@ -705,9 +681,9 @@ public sealed class BasicSudokuSolverLogicSteps
     public void DifferentPuzzlesLoaded(int count) =>
         _actor.AttemptsTo(SetupGridState.MultipleSolvers(count));
 
-    [When(@"attempting to create a SudokuSolver")]
-    public void AttemptingToCreateSolver() =>
-        Assert.That(_actor.Answer(ErrorThrown.Last()), Is.Not.Null, "Expected an error to have been recorded when creating solver");
+    [When(@"attempting to load the puzzle via PuzzleLoader")]
+    public void AttemptingToLoadPuzzleViaPuzzleLoader() =>
+        Assert.That(_actor.Answer(ErrorThrown.Last()), Is.Not.Null, "Expected an error to have been recorded when loading a puzzle with invalid dimensions");
 
     [When(@"the solver attempts to solve")]
     public void SolverAttemptsSolveInvalid() =>

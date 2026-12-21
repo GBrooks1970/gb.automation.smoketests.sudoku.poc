@@ -22,6 +22,7 @@ $fixtureFiles = @(
     'DOCS/reference-architecture.md',
     'DOCS/README.md',
     'DOCS/.design/rest-api-wrapper.md',
+    'DOCS/.design/sudoku-solver-platform-specification.md',
     'DOCS/.planning/backlog.md',
     'DOCS/.review/README.md',
     'features-shared/util-tests/sudoku-solver/BasicSudokuSolverLogic.feature',
@@ -109,38 +110,47 @@ $mutations = @(
     @{ Name = 'stale C# runtime'; File = 'demo-apps/demoapp003-csharp-specflow/README.md'; Before = '.NET SDK 10.0'; After = '.NET SDK 8.0'; Diagnostic = 'C# supported runtime' }
     @{ Name = 'active historical REST proposal'; File = 'DOCS/.design/rest-api-wrapper.md'; Before = '**Status:** Historical design proposal'; After = '**Status:** Active implementation authority'; Diagnostic = 'historical REST design marker' }
     @{ Name = 'missing review index entry'; File = 'DOCS/README.md'; Before = '| [CODE_REVIEW_CODEX_v1_20260723T2351Z](.review/CODE_REVIEW_CODEX_v1_20260723T2351Z/) | Codex | 2026-07-23 | B+ |'; After = '| OMITTED_REVIEW_20260723 | Codex | 2026-07-23 | B+ |'; Diagnostic = 'DOCS/README.md omits CODE_REVIEW_CODEX_v1_20260723T2351Z' }
-    @{ Name = 'stale TypeScript dependency'; File = 'demo-apps/demoapp001-typescript-cypress/README.md'; Before = '| `@cucumber/cucumber` | `^12.8.3` |'; After = '| `@cucumber/cucumber` | `^11.0.0` |'; Diagnostic = 'TypeScript README does not match package.json for @cucumber/cucumber' }
+    @{ Name = 'stale TypeScript dependency'; File = 'demo-apps/demoapp001-typescript-cypress/README.md'; Before = '| `@cucumber/cucumber` | `^13.3.0` |'; After = '| `@cucumber/cucumber` | `^11.0.0` |'; Diagnostic = 'TypeScript README does not match package.json for @cucumber/cucumber' }
     @{ Name = 'root technique count'; File = 'README.md'; Before = 'implements five deterministic Sudoku solving techniques'; After = 'implements three deterministic Sudoku solving techniques'; Diagnostic = 'root five-technique overview' }
     @{ Name = 'root omitted technique'; File = 'README.md'; Before = '**X-Wing** - Eliminates parallel line candidates in rows/columns'; After = '**Swordfish** - Eliminates parallel line candidates in rows/columns'; Diagnostic = 'root five-technique overview' }
     @{ Name = 'root unsupported-technique contradiction'; File = 'README.md'; Before = '## Solving Capabilities'; After = "## Solving Capabilities`nPuzzles requiring advanced techniques (Naked Pairs, X-Wing, etc.) will return STUCK_ON_ADVANCED_LOGIC."; Diagnostic = 'root solver boundary' }
     @{ Name = 'root backtracking contradiction'; File = 'README.md'; Before = '## Solving Capabilities'; After = "## Solving Capabilities`nThe core solver uses backtracking."; Diagnostic = 'root solver boundary' }
     @{ Name = 'root no-progress boundary'; File = 'README.md'; Before = 'when empty cells remain and none of the five'; After = 'whenever a puzzle has a Hard or Expert label, even if one of the five'; Diagnostic = 'root solver boundary' }
-    @{ Name = 'root component count'; File = 'README.md'; Before = 'DEMOAPP001 has 115 component tests and 12 OpenAPI contract tests'; After = 'DEMOAPP001 has 20 component tests and 12 OpenAPI contract tests'; Diagnostic = 'root measured counts' }
+    @{ Name = 'root component count'; File = 'README.md'; Before = 'DEMOAPP001 has 117 component tests and 12 OpenAPI contract tests'; After = 'DEMOAPP001 has 20 component tests and 12 OpenAPI contract tests'; Diagnostic = 'root measured counts' }
     @{ Name = 'root contradictory component count'; File = 'README.md'; Before = '## Key Design Principles'; After = "## Key Design Principles`nDEMOAPP001 has 20 component tests."; Diagnostic = 'root measured counts' }
     @{ Name = 'root coverage historical label'; File = 'README.md'; Before = '| Stack | Historical measured baseline | CI floor |'; After = '| Stack | Measured baseline | CI floor |'; Diagnostic = 'root historical coverage and mutation labels' }
     @{ Name = 'root coverage capture date'; File = 'README.md'; Before = '| TypeScript / Node 24 | 2026-07-27:'; After = '| TypeScript / Node 24 |'; Diagnostic = 'root historical coverage and mutation labels' }
     @{ Name = 'root mutation historical label'; File = 'README.md'; Before = 'Historical mutation observation (2026-07-28): the focused Node 24 trial'; After = 'Current mutation observation: the focused Node 24 trial'; Diagnostic = 'root historical coverage and mutation labels' }
     @{ Name = 'assistant guide technique count'; File = 'CLAUDE.md'; Before = 'implements five deterministic techniques'; After = 'implements three deterministic techniques'; Diagnostic = 'assistant guide five techniques' }
-    @{ Name = 'assistant guide component count'; File = 'CLAUDE.md'; Before = 'Run 115 component tests, then 55 Cucumber/Serenity Screenplay scenarios'; After = 'Run 20 component tests, then 55 Cucumber/Serenity Screenplay scenarios'; Diagnostic = 'assistant guide component counts' }
+    @{ Name = 'assistant guide component count'; File = 'CLAUDE.md'; Before = 'Run 117 component tests, then 55 Cucumber/Serenity Screenplay scenarios'; After = 'Run 20 component tests, then 55 Cucumber/Serenity Screenplay scenarios'; Diagnostic = 'assistant guide component counts' }
     @{ Name = 'TypeScript technique summary'; File = 'demo-apps/demoapp001-typescript-cypress/README.md'; Before = 'Implement five deterministic solving techniques:'; After = 'Implement three deterministic solving techniques:'; Diagnostic = 'TypeScript implemented techniques' }
     @{ Name = 'TypeScript contradictory three-technique summary'; File = 'demo-apps/demoapp001-typescript-cypress/README.md'; Before = 'Implement five deterministic solving techniques:'; After = "The solver implements three fundamental solving techniques. Implement five deterministic solving techniques:"; Diagnostic = 'TypeScript implemented techniques' }
     @{ Name = 'TypeScript omitted pipeline technique'; File = 'demo-apps/demoapp001-typescript-cypress/README.md'; Before = '  4. Try Naked Pairs'; After = ''; Diagnostic = 'TypeScript five-technique pipeline' }
     @{ Name = 'TypeScript backtracking contradiction'; File = 'demo-apps/demoapp001-typescript-cypress/README.md'; Before = '## Current Limitations'; After = "## Current Limitations`nThe solver uses backtracking."; Diagnostic = 'TypeScript solver boundary' }
-    @{ Name = 'TypeScript component count'; File = 'demo-apps/demoapp001-typescript-cypress/README.md'; Before = '115 focused component tests and 12 OpenAPI response-contract tests'; After = '20 focused component tests and 12 OpenAPI response-contract tests'; Diagnostic = 'TypeScript measured counts' }
-    @{ Name = 'TypeScript guide component count'; File = 'demo-apps/demoapp001-typescript-cypress/docs/README.md'; Before = '115 component tests (115 passed)'; After = '20 component tests (20 passed)'; Diagnostic = 'TypeScript guide execution counts' }
+    @{ Name = 'TypeScript component count'; File = 'demo-apps/demoapp001-typescript-cypress/README.md'; Before = '117 focused component tests and 12 OpenAPI response-contract tests'; After = '20 focused component tests and 12 OpenAPI response-contract tests'; Diagnostic = 'TypeScript measured counts' }
+    @{ Name = 'TypeScript guide component count'; File = 'demo-apps/demoapp001-typescript-cypress/docs/README.md'; Before = '117 component tests (117 passed)'; After = '20 component tests (20 passed)'; Diagnostic = 'TypeScript guide execution counts' }
     @{ Name = 'TypeScript architecture contradiction'; File = 'demo-apps/demoapp001-typescript-cypress/docs/architecture.md'; Before = '## 5. Known Constraints'; After = "## 5. Known Constraints`nThe solver uses backtracking."; Diagnostic = 'TypeScript architecture boundary' }
-    @{ Name = 'TypeScript QA component count'; File = 'demo-apps/demoapp001-typescript-cypress/docs/qa-strategy.md'; Before = '| Focused component tests | 115 |'; After = '| Focused component tests | 20 |'; Diagnostic = 'TypeScript QA measured counts and historical labels' }
+    @{ Name = 'TypeScript QA component count'; File = 'demo-apps/demoapp001-typescript-cypress/docs/qa-strategy.md'; Before = '| Focused component tests | 117 |'; After = '| Focused component tests | 20 |'; Diagnostic = 'TypeScript QA measured counts and historical labels' }
     @{ Name = 'TypeScript QA coverage historical label'; File = 'demo-apps/demoapp001-typescript-cypress/docs/qa-strategy.md'; Before = '| Historical coverage baseline (2026-07-27) |'; After = '| Selected-scope coverage |'; Diagnostic = 'TypeScript QA measured counts and historical labels' }
     @{ Name = 'TypeScript QA mutation historical label'; File = 'demo-apps/demoapp001-typescript-cypress/docs/qa-strategy.md'; Before = '| Historical mutation observation (2026-07-28) |'; After = '| Mutation trial |'; Diagnostic = 'TypeScript QA measured counts and historical labels' }
-    @{ Name = 'C# guide execution count'; File = 'demo-apps/demoapp003-csharp-specflow/docs/README.md'; Before = 'Expected output: 85 tests passing across the solution'; After = 'Expected output: 55 tests passing across the solution'; Diagnostic = 'C# guide execution counts' }
+    @{ Name = 'C# guide execution count'; File = 'demo-apps/demoapp003-csharp-specflow/docs/README.md'; Before = 'Expected output: 87 tests passing across the solution'; After = 'Expected output: 55 tests passing across the solution'; Diagnostic = 'C# guide execution counts' }
     @{ Name = 'C# QA omitted techniques'; File = 'demo-apps/demoapp003-csharp-specflow/docs/qa-strategy.md'; Before = '| Solver algorithms | Unit Completion, Hidden Singles, Naked Singles, Naked Pairs, X-Wing |'; After = '| Solver algorithms | Unit Completion, Hidden Singles, Naked Singles |'; Diagnostic = 'C# QA implemented techniques' }
     @{ Name = 'C# QA obsolete advanced-technique exclusion'; File = 'demo-apps/demoapp003-csharp-specflow/docs/qa-strategy.md'; Before = '## 3. Explicitly Out of Scope'; After = "## 3. Explicitly Out of Scope`n- Advanced techniques are excluded; see BACKLOG-014."; Diagnostic = 'C# QA solver boundary' }
-    @{ Name = 'C# QA component count'; File = 'demo-apps/demoapp003-csharp-specflow/docs/qa-strategy.md'; Before = '| Focused component tests | 30 |'; After = '| Focused component tests | 24 |'; Diagnostic = 'C# QA measured counts' }
+    @{ Name = 'C# QA component count'; File = 'demo-apps/demoapp003-csharp-specflow/docs/qa-strategy.md'; Before = '| Focused component tests | 32 |'; After = '| Focused component tests | 24 |'; Diagnostic = 'C# QA measured counts' }
+    @{ Name = 'backlog summary vs sprint focus mismatch'; File = 'DOCS/.planning/backlog.md'; Before = '1 Open item remains (`BACKLOG-112`'; After = '9 Open items remain (`BACKLOG-112`'; Diagnostic = 'backlog summary and sprint focus consistency' }
+    @{ Name = 'stale platform specification RA version'; File = 'DOCS/.design/sudoku-solver-platform-specification.md'; Before = '2. `DOCS/reference-architecture.md` (currently v1.16)'; After = '2. `DOCS/reference-architecture.md` (currently v1.15)'; Diagnostic = 'platform specification RA version' }
+    @{ Name = 'stale platform specification scenario count'; File = 'DOCS/.design/sudoku-solver-platform-specification.md'; Before = 'canonical Gherkin feature set (currently 55 scenarios)'; After = 'canonical Gherkin feature set (currently 46 scenarios)'; Diagnostic = 'platform specification scenario count' }
     @{ Name = 'changed test-source fingerprint'; File = $testSource; Mode = 'append'; Diagnostic = 'execution inventory demoapp001-component' }
     @{ Name = 'added component test file'; File = 'demo-apps/demoapp001-typescript-cypress/tests/component/currency-added.test.ts'; Mode = 'add'; Diagnostic = 'execution inventory demoapp001-component' }
     @{ Name = 'removed component test file'; File = $testSource; Mode = 'remove'; Diagnostic = 'execution inventory demoapp001-component' }
     @{ Name = 'added Python collection configuration'; File = 'demo-apps/demoapp002-python-pytest/tests/conftest.py'; Mode = 'add'; Diagnostic = 'execution inventory demoapp002-component' }
     @{ Name = 'added C# ancestor collection configuration'; File = 'demo-apps/demoapp003-csharp-specflow/tests/Directory.Build.props'; Mode = 'add'; Diagnostic = 'execution inventory demoapp003-component' }
+    @{ Name = 'empty root README (BACKLOG-106)'; File = 'README.md'; Mode = 'empty'; Diagnostic = 'public repository status' }
+    @{ Name = 'missing root README (BACKLOG-106)'; File = 'README.md'; Mode = 'remove'; Diagnostic = 'public repository status' }
+    @{ Name = 'empty decision-register.md (BACKLOG-106)'; File = 'decision-register.md'; Mode = 'empty'; Diagnostic = "decision-register.md has no 'Next ID: DR-NNN' footer" }
+    @{ Name = 'missing decision-register.md (BACKLOG-106)'; File = 'decision-register.md'; Mode = 'remove'; Diagnostic = 'decision-register.md - file not found' }
+    @{ Name = 'empty reference-architecture.md (BACKLOG-106)'; File = 'DOCS/reference-architecture.md'; Mode = 'empty'; Diagnostic = "could not find a '**Version:** <n>' header" }
+    @{ Name = 'missing reference-architecture.md (BACKLOG-106)'; File = 'DOCS/reference-architecture.md'; Mode = 'remove'; Diagnostic = 'reference architecture file not found' }
 )
 
 foreach ($mutation in $mutations) {
@@ -153,6 +163,8 @@ foreach ($mutation in $mutations) {
             [IO.File]::WriteAllText($target, '# isolated added-source control', [Text.UTF8Encoding]::new($false))
         } elseif ($mutation.Mode -eq 'remove') {
             Remove-Item -LiteralPath $target
+        } elseif ($mutation.Mode -eq 'empty') {
+            [IO.File]::WriteAllBytes($target, [byte[]]@())
         } else {
             $content = Get-Content -LiteralPath $target -Raw -Encoding UTF8
             if ($mutation.Mode -eq 'append') {
@@ -166,7 +178,7 @@ foreach ($mutation in $mutations) {
         }
 
         $mutationOutput = & $guardPath -RepositoryRoot $fixtureRoot *>&1
-        $diagnostic = '(?m)^\s*FAIL\s+' + [regex]::Escape($mutation.Diagnostic) + '(?:\s+-|\s*$)'
+        $diagnostic = '(?m)^\s*FAIL\s+' + [regex]::Escape($mutation.Diagnostic) + '(?:\s+-|\s+in\s+|\s*:|\s*$)'
         if ($LASTEXITCODE -ne 1 -or ($mutationOutput | Out-String) -notmatch $diagnostic) {
             $mutationOutput | Write-Host
             throw "Expected exit 1 and named diagnostic '$($mutation.Diagnostic)' for $($mutation.Name)"

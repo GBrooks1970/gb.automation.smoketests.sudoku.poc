@@ -202,7 +202,9 @@ $mutations = @(
     @{ Id='no-errors-planted'; Scenario=$emptyGrid; Old='And no errors should occur'; New='And an error should be thrown' },
     @{ Id='naked-pair-candidates'; Scenario=$pairRow; Old='Given row 0 contains exactly two cells sharing candidate pair "2, 7"'; New='Given row 0 contains exactly two cells sharing candidate pair "3, 8"' },
     @{ Id='another-cell-candidates'; Scenario=$pairRow; Old='And another cell in row 0 has candidates "2, 7, 4"'; New='And another cell in row 0 has candidates "2, 7, 5"' },
-    @{ Id='xwing-rows-pattern'; Scenario=$xWingRow; Old='Given rows 1 and 4 have candidate 7 only in columns 1 and 5'; New='Given rows 2 and 5 have candidate 7 only in columns 1 and 5' }
+    @{ Id='xwing-rows-pattern'; Scenario=$xWingRow; Old='Given rows 1 and 4 have candidate 7 only in columns 1 and 5'; New='Given rows 2 and 5 have candidate 7 only in columns 1 and 5' },
+    @{ Id='puzzles-difficulty-mismatch'; Scenario=$difficulty; Old='Then only puzzles marked as "easy" should be returned'; New='Then only puzzles marked as "hard" should be returned' },
+    @{ Id='empty-grid-no-cells-filled'; Scenario=$emptyGrid; Old='Given an empty 9x9 grid with all zeros'; New="Given a grid where row 0 contains two 5's" }
 )
 if ($MutationIds.Count -gt 0) {
     foreach ($id in $MutationIds) { if ($id -notin $mutations.Id) { throw "Unknown mutation ID: $id" } }
@@ -216,9 +218,10 @@ function Invoke-Scenario([string]$Id, [hashtable]$Scenario, [bool]$ExpectedFailu
     $selected = @(if ($Scenario.ContainsKey('Items')) { $Scenario.Items } else { $Scenario })
     $expectedTests = $selected.Count
     if ($Stack -eq 'demoapp001') {
-        $command = 'npx'
+        $command = 'node'
         $namePattern = '^(' + (($selected | ForEach-Object { [regex]::Escape($_.Title) }) -join '|') + ')$'
-        $commandArgs = @('--no-install','cucumber-js','--config','tooling/cucumber.js','--name',$namePattern,'--format',"json:$resultPath")
+        $cucumberBin = Join-Path $workspaceRoot 'node_modules/@cucumber/cucumber/bin/cucumber.js'
+        $commandArgs = @($cucumberBin,'--config','tooling/cucumber.js','--name',$namePattern,'--format',"json:`"$resultPath`"")
     } elseif ($Stack -eq 'demoapp002') {
         $command = $PythonCommand
         $commandArgs = @('-m','pytest','tests/screenplay/step_definitions/test_basic_sudoku_solver_logic.py','-k',($selected.Python -join ' or '),"--junitxml=$resultPath")

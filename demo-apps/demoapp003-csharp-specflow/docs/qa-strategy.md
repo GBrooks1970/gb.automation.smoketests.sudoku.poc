@@ -2,7 +2,7 @@
 
 **Stack:** DEMOAPP003_CSHARP_SPECFLOW (stable legacy identifier)
 **Surface type:** @util
-**Last updated:** 2026-10-07
+**Last updated:** 2026-12-20
 
 ## 1. What Is Tested
 
@@ -43,7 +43,7 @@ The Stack runs the full canonical Sudoku solver feature contract against the C# 
 | Metric | Value | Target |
 |--------|-------|--------|
 | Scenarios | 55 | 55 |
-| Focused component tests | 30 | All passing |
+| Focused component tests | 32 | All passing |
 | Pass rate | 100% | 100% |
 | Scenarios tagged @pending | 0 | 0 |
 

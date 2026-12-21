@@ -340,7 +340,7 @@ Feature: Basic Sudoku Solver Logic
 
   Scenario: Handle grid with invalid dimensions
     Given a grid with 8 rows instead of 9
-    When attempting to create a SudokuSolver
+    When attempting to load the puzzle via PuzzleLoader
     Then validation should detect the dimension error
     And an appropriate error should be raised
 

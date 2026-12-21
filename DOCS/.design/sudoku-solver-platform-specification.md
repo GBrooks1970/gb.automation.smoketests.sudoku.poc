@@ -44,7 +44,7 @@ algorithmic detail of v1.0; it classifies every current capability as either *co
 Per `CLAUDE.md`, when documents conflict:
 
 1. `decision-register.md` (DR-034 records the adoption of this specification)
-2. `DOCS/reference-architecture.md` (currently v1.15) — test architecture and parity governance
+2. `DOCS/reference-architecture.md` (currently v1.16) — test architecture and parity governance
 3. **This document** — platform capability classification and solver behavioural contract
 4. `sudoku-solver-specification.md` v1.0 — algorithmic detail of the core solver, as qualified by Section 3 below
 
@@ -85,7 +85,7 @@ Reference Architecture Section 5.5.
 The core solver contract binds **every** stack, present and future:
 
 1. **Techniques:** Unit Completion, Hidden Singles (rows, columns, and blocks — see §2.2 item 1),
-   and Naked Singles, applied in that order within each orchestration iteration (v1.0 §5, §6).
+   Naked Singles, Naked Pairs, and X-Wing (DR-041), applied in that order within each orchestration iteration.
 2. **Determinism:** no backtracking, brute force, or randomness; identical input produces an
    identical sequence of placements (v1.0 §1.2).
 3. **Orchestration:** the progress loop repeats while any technique changes at least one cell;
@@ -110,14 +110,14 @@ their absence there is not a licence to remove them.
 | Web UI solver visualisation (step playback over the audit trail) | `DOCS/.design/web-ui-solver-visualisation.md` | DEMOAPP001 |
 | Docker Compose local development and parity runtimes | DR-033; `docker-compose.yml` | Repository-level |
 | Performance benchmarking (reporting-only harnesses, `.results/performance/` aggregation) | BACKLOG-011 resolution | All three stacks + root aggregation |
-| Multi-stack parity governance (canonical feature store, parity scripts, CI gates) | `DOCS/reference-architecture.md` v1.15; DR-012 onwards | Repository-level |
+| Multi-stack parity governance (canonical feature store, parity scripts, CI gates) | `DOCS/reference-architecture.md` v1.16; DR-012 onwards | Repository-level |
 
 ## 5. Stack Parity Rules
 
-Parity is governed by the Reference Architecture (v1.15) and summarised here for the platform:
+Parity is governed by the Reference Architecture (v1.16) and summarised here for the platform:
 
 1. **Core solver parity is REQUIRED.** Every stack implements the full core solver contract of
-   Section 3 and passes the canonical Gherkin feature set (currently 46 scenarios) from
+   Section 3 and passes the canonical Gherkin feature set (currently 55 scenarios) from
    `features-shared/util-tests/sudoku-solver/BasicSudokuSolverLogic.feature`.
 2. **BDD/Screenplay parity is REQUIRED.** Each stack implements the Screenplay contract
    (`DOCS/.architecture/screenplay-parity-contract.md`): identical Memory key constants, thin
@@ -154,6 +154,7 @@ SUD-05, review Risk 5). It separates **required parity** (Section 5) from **stag
 | REST API | Yes | Roadmap | Roadmap | Staged capability; roadmap for DEMOAPP002/003 |
 | Web UI visualisation | Yes | Roadmap | Roadmap | Staged capability; roadmap for DEMOAPP002/003 |
 | Interactive Tutor (next-move hint engine & guided Web UI) | Yes | Roadmap | Roadmap | Staged capability; roadmap for DEMOAPP002/003 |
+| Puzzle Generator (seeded generation, uniqueness oracle, difficulty grading) | Yes | Roadmap | Roadmap | Staged capability; roadmap for DEMOAPP002/003 (BACKLOG-016 / DR-043) |
 | Performance tooling (reporting-only benchmark harness) | Yes | Yes | Yes | Extension; present in all stacks |
 
 Reading the matrix:
@@ -182,5 +183,5 @@ Reading the matrix:
 ---
 
 **Related documents:** `sudoku-solver-specification.md` (v1.0 core baseline) ·
-`DOCS/reference-architecture.md` (v1.15) · `decision-register.md` (DR-034) ·
+`DOCS/reference-architecture.md` (v1.16) · `decision-register.md` (DR-034) ·
 `DOCS/.review/CODE_REVIEW_GPT_5_3_Codex_v1_20260530T0823Z/` (originating review)
