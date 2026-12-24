@@ -46,7 +46,7 @@
     "@serenity-js/assertions": "^3.43.2",
     "@serenity-js/core": "^3.43.2",
     "@serenity-js/cucumber": "^3.43.2",
-    "@serenity-js/serenity-bdd": "^3.43.2",
+    "@serenity-js/serenity-bdd": "^3.50.1",
     "@types/express": "^5.0.6",
     "@types/node": "^24.13.0",
     "@types/supertest": "^7.2.0",
