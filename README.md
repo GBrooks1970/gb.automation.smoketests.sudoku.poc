@@ -92,9 +92,21 @@ is a separate check under DR-039 and DR-048.
 
 Pull requests skip Pages publication. On main, check the deployed SHA,
 [visualiser](https://gbrooks1970.github.io/gb.automation.smoketests.sudoku.poc/)
-and [parity page](https://gbrooks1970.github.io/gb.automation.smoketests.sudoku.poc/parity/).
+[parity page](https://gbrooks1970.github.io/gb.automation.smoketests.sudoku.poc/parity/)
+and [Kanban board](https://gbrooks1970.github.io/gb.automation.smoketests.sudoku.poc/kanban/).
 Withdraw a failing draft or propose a reviewed revert after integration.
 Preserve the evidence and repeat affected checks.
+
+### Kanban board
+
+The board is generated from `DOCS/.planning/backlog.md` (DR-054). After changing an item's
+status or the Summary counts, regenerate it from the repository root and commit it:
+
+```bash
+npx --yes portfolio-kanban-generator@1.3.0 --project gb.automation.smoketests.sudoku.poc --dialect status-table --backlog DOCS/.planning/backlog.md
+```
+
+Add `--check` to compare without writing. The `kanban` CI job runs that check.
 
 ## Overview
 

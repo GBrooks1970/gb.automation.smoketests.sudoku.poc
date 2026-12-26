@@ -1,7 +1,7 @@
 # Decision Register
 
 **Project:** gb.automation.smoketests.sudoku.poc
-**Last Updated:** 2026-12-20 - DR-053 align canonical invalid-dimensions scenario wording with DR-035 `PuzzleLoader` structural validation boundary (BACKLOG-109 / SUD-MAINT-02). Earlier, 2026-11-10: DR-052 permit exact behavioural literals in canonical features (RA v1.16); DR-051 five-technique canonical feature narrative; DR-050 three-stack puzzles fixture copy parity and tagless canonical feature replication (BACKLOG-094). Earlier, 2026-11-09: DR-049 candidate observation APIs and precondition validation for advanced strategy scenarios (BACKLOG-090). Earlier, 2026-11-06: DR-048 runs the DR-039 dependency audits weekly in an audit-only workflow (BACKLOG-083). Earlier, 2026-09-30: DR-046 records tutor request ownership and auto-play cancellation for TRIAGE-07; DR-044/045 govern technique grading and generator exhaustion; DR-047 bounds the three-stack parity evidence page (BACKLOG-075).
+**Last Updated:** 2026-12-26 - DR-054 publish a Kanban board generated from the backlog (BACKLOG-113). Earlier, 2026-12-20: DR-053 align canonical invalid-dimensions scenario wording with DR-035 `PuzzleLoader` structural validation boundary (BACKLOG-109 / SUD-MAINT-02). Earlier, 2026-11-10: DR-052 permit exact behavioural literals in canonical features (RA v1.16); DR-051 five-technique canonical feature narrative; DR-050 three-stack puzzles fixture copy parity and tagless canonical feature replication (BACKLOG-094). Earlier, 2026-11-09: DR-049 candidate observation APIs and precondition validation for advanced strategy scenarios (BACKLOG-090). Earlier, 2026-11-06: DR-048 runs the DR-039 dependency audits weekly in an audit-only workflow (BACKLOG-083). Earlier, 2026-09-30: DR-046 records tutor request ownership and auto-play cancellation for TRIAGE-07; DR-044/045 govern technique grading and generator exhaustion; DR-047 bounds the three-stack parity evidence page (BACKLOG-075).
 **Governed by:** `reference-architecture.md` v1.16 §10.6
 **Template:** `DOCS/.templates/decision-record.template.md`
 
@@ -3028,6 +3028,53 @@ Because `SudokuSolver` constructors do not validate grid dimensions under DR-035
 - DR-035 — Validation-layer boundaries (`PuzzleLoader` = structure; `SudokuSolver`/API = constraints).
 - DR-050 — Automated `puzzles.json` copy parity gate and tagless canonical feature replication.
 - BACKLOG-109 / SUD-MAINT-02 (WS-3) — Authorised implementation item.
+
+---
+
+## DR-054 — Publish a Kanban Board Generated from the Backlog
+
+**Date:** 2026-12-26
+**Status:** Accepted — 2026-12-26
+
+### Context
+
+Other portfolio projects publish a Kanban board generated from their backlog. This project's backlog could not be read by the shared generator, because its items sit in tables with nine column layouts. On 2026-12-26 the owner chose to add a format for it rather than reshape the backlog (portfolio decision brief 3, H3 option 2; [P-13 stage 5 plan v1](https://github.com/GBrooks1970/test-automation-portfolio/blob/main/docs/implementation-plans/2026-12-26_p-13-stage-5-boards.md)).
+
+### Decision
+
+1. `DOCS/.planning/backlog.md` stays the only source of item status. The board, `gb.automation.smoketests.sudoku.poc_implementation-kanban_v1.html`, is generated and never edited by hand.
+2. The generator is `portfolio-kanban-generator@1.3.0` with its `status-table` format, pinned exactly. It reads columns by name, so the existing layouts stay as they are.
+3. `Open` maps to the Backlog column, not Ready, because an open item still needs an approved plan.
+4. A `kanban` CI job checks the board on every pull request, and the combined gate requires it. It fails if the board, the items or the Summary counts disagree.
+5. The board is published at `/kanban/`, beside the visualiser and the parity page.
+
+### Consequences
+
+**Outcomes:**
+- Backlog progress is visible without reading the file.
+- A stale Summary table now fails CI.
+
+**Trade-offs:**
+- Every status change also needs the board regenerated and committed.
+- New item tables must have `ID` and `Title` columns, and a `Status` or `Resolved` column.
+- CI downloads the pinned generator from npm.
+
+### Alternatives Considered
+
+**Alternative: No board**
+- Description: Keep the backlog as the only view, since one item is open.
+- Rejected because: The owner chose a board, although the brief recommended this option.
+
+**Alternative: Reshape the backlog to the portfolio template**
+- Description: Convert every item to the shared risk-scored headings.
+- Rejected because: It would rewrite over 130 records and conflict with Reference Architecture Section 10.1.
+
+### Related Decisions
+
+- DR-019 — Backlog location under `DOCS/.planning/`.
+- DR-040 and DR-047 — The visualiser and parity pages in the same Pages site.
+- BACKLOG-113 — Authorised implementation item.
+
 ---
 ## Proposed Decisions
 
@@ -3048,5 +3095,5 @@ Because `SudokuSolver` constructors do not validate grid dimensions under DR-035
 
 ---
 
-*Last entry: DR-053 (Accepted). Next ID: DR-054.*
+*Last entry: DR-054 (Accepted). Next ID: DR-055.*
 *Any change to a normative rule in this register MUST be applied to all Stacks simultaneously.*
